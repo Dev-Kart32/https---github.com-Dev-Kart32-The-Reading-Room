@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>So Good They Can't Ignore You — Visual Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0d; --paper:#f5f0e8; --cream:#ede8d8; --mist:#e8e3d3; --steel:#4a5568; --highlight:#e8d5a3; --a1:#4a235a; --a2:#8e44ad; --a2lt:#bb8fce; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--paper); color:var(--ink); font-family:'DM Mono',monospace; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events:none; z-index:9999; opacity:.45; }
+  .nav-back { background:var(--ink); padding:0 32px; display:flex; align-items:center; height:48px; border-bottom:2px solid rgba(255,255,255,.08); position:sticky; top:0; z-index:100; }
+  .nav-back a { color:rgba(255,255,255,.5); text-decoration:none; font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; transition:color .15s; }
+  .nav-back a:hover { color:var(--a2lt); }
+  .nav-back .sep { color:rgba(255,255,255,.15); margin:0 10px; }
+  .nav-title { font-family:'Playfair Display',serif; font-size:.8rem; color:rgba(255,255,255,.7); font-style:italic; margin-left:auto; }
+  .alert-bar { background:var(--a1); color:#fff; padding:10px 20px; font-size:.65rem; letter-spacing:.25em; text-align:center; text-transform:uppercase; }
+  .hero { min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:60px 20px; position:relative; border-bottom:3px solid var(--ink); background:var(--a1); color:var(--paper); overflow:hidden; }
+  .hero::after { content:''; position:absolute; bottom:0; left:0; width:100%; height:6px; background:repeating-linear-gradient(90deg,var(--a2) 0,var(--a2) 20px,transparent 20px,transparent 28px); }
+  .hero > * { position:relative; z-index:1; }
+  .book-label { font-size:.65rem; letter-spacing:.4em; text-transform:uppercase; color:rgba(255,255,255,.4); margin-bottom:24px; border:1px solid rgba(255,255,255,.15); display:inline-block; padding:6px 16px; }
+  .hero h1 { font-family:'Playfair Display',serif; font-size:clamp(2rem,7vw,5.5rem); font-weight:900; line-height:.95; letter-spacing:-.02em; margin-bottom:12px; }
+  .hero h1 .ac { color:var(--a2lt); font-style:italic; }
+  .hero-sub { font-family:'Libre Baskerville',serif; font-style:italic; font-size:clamp(1rem,2.5vw,1.35rem); color:rgba(255,255,255,.5); margin:20px 0 12px; max-width:600px; }
+  .hero-tagline { font-size:.7rem; letter-spacing:.2em; text-transform:uppercase; margin-bottom:36px; color:var(--a2lt); }
+  .author { font-size:.68rem; letter-spacing:.3em; color:rgba(255,255,255,.3); text-transform:uppercase; }
+  .section { padding:80px 20px; max-width:1100px; margin:0 auto; }
+  .section-header { display:flex; align-items:baseline; gap:20px; margin-bottom:60px; padding-bottom:20px; border-bottom:2px solid var(--ink); }
+  .section-num { font-size:4rem; font-weight:500; color:var(--a2); font-family:'DM Mono',monospace; line-height:1; flex-shrink:0; }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(1.6rem,4vw,2.8rem); font-weight:700; line-height:1.1; }
+  .section-desc { font-size:.8rem; color:var(--steel); margin-top:4px; letter-spacing:.05em; }
+  .node { background:var(--ink); color:var(--paper); padding:20px 24px; position:relative; transition:transform .2s,box-shadow .2s; min-width:200px; max-width:290px; border:2px solid var(--ink); }
+  .node:hover { transform:translate(-3px,-3px); box-shadow:5px 5px 0 var(--a2); }
+  .node.purple { background:var(--a1); border-color:var(--a1); }
+  .node.bad { background:#c0392b; border-color:#c0392b; }
+  .node.highlight { background:var(--paper); color:var(--ink); border:2px solid var(--ink); }
+  .node.highlight:hover { box-shadow:5px 5px 0 var(--a2); }
+  .node.outline { background:transparent; color:var(--ink); border:2px dashed var(--steel); }
+  .node-tag { font-size:.55rem; letter-spacing:.3em; text-transform:uppercase; opacity:.7; margin-bottom:8px; }
+  .node-title { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; line-height:1.2; margin-bottom:8px; }
+  .node-body { font-size:.72rem; line-height:1.6; opacity:.85; }
+  .flowchart { display:flex; flex-direction:column; align-items:center; gap:0; }
+  .flow-row { display:flex; gap:24px; justify-content:center; align-items:flex-start; flex-wrap:wrap; z-index:1; }
+  .arrow-down { display:flex; flex-direction:column; align-items:center; margin:4px 0; z-index:1; }
+  .arrow-down .shaft { width:2px; height:30px; background:var(--steel); }
+  .arrow-down .head { width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:10px solid var(--steel); }
+  .arrow-down.pu .shaft { background:var(--a2); } .arrow-down.pu .head { border-top-color:var(--a2); }
+  .traits-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:2px; border:2px solid var(--ink); }
+  .trait { background:var(--cream); padding:16px; border-right:1px solid var(--ink); border-bottom:1px solid var(--ink); transition:background .2s; }
+  .trait:hover { background:var(--highlight); }
+  .trait-icon { font-size:1.4rem; margin-bottom:6px; }
+  .trait-name { font-family:'Playfair Display',serif; font-size:.9rem; font-weight:700; margin-bottom:4px; }
+  .trait-desc { font-size:.68rem; color:var(--steel); line-height:1.5; }
+  .callout { background:var(--a1); color:var(--paper); padding:32px 40px; margin:40px 0; border-left:8px solid var(--a2); }
+  .callout-text { font-family:'Playfair Display',serif; font-style:italic; font-size:clamp(1rem,2.5vw,1.35rem); line-height:1.6; }
+  .callout-attr { font-size:.65rem; letter-spacing:.2em; color:rgba(255,255,255,.4); margin-top:16px; text-transform:uppercase; }
+  .sequence { display:flex; flex-direction:column; gap:0; border-left:3px solid var(--ink); margin-left:20px; }
+  .seq-item { display:flex; align-items:flex-start; gap:20px; padding:20px 0 20px 30px; position:relative; border-bottom:1px solid var(--mist); transition:background .15s; }
+  .seq-item:hover { background:var(--highlight); margin-left:-3px; padding-left:33px; }
+  .seq-dot { position:absolute; left:-10px; top:24px; width:18px; height:18px; border-radius:50%; background:var(--a2); border:3px solid var(--paper); box-shadow:0 0 0 2px var(--a2); }
+  .seq-num { font-size:.6rem; color:var(--steel); min-width:24px; padding-top:3px; }
+  .seq-title { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; margin-bottom:4px; }
+  .seq-body { font-size:.72rem; color:var(--steel); line-height:1.6; }
+  .section-divider { text-align:center; padding:40px 20px; border-top:3px solid var(--ink); border-bottom:3px solid var(--ink); background:var(--cream); margin:40px 0; }
+  .section-divider h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,5vw,3.5rem); font-weight:900; }
+  .section-divider p { font-size:.75rem; color:var(--steel); letter-spacing:.15em; margin-top:8px; text-transform:uppercase; }
+  .branch { display:grid; grid-template-columns:1fr auto 1fr; gap:16px; align-items:start; width:100%; max-width:760px; }
+  .branch-divider { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:24px; }
+  .vs { font-family:'Playfair Display',serif; font-style:italic; font-size:1.5rem; color:var(--steel); }
+  .scroll-fade { opacity:0; transform:translateY(20px); transition:opacity .5s ease,transform .5s ease; }
+  .scroll-fade.visible { opacity:1; transform:translateY(0); }
+  footer { padding:60px 20px; text-align:center; border-top:3px solid var(--ink); background:var(--a1); color:var(--paper); }
+  footer h3 { font-family:'Playfair Display',serif; font-size:1.5rem; font-style:italic; margin-bottom:12px; color:var(--a2lt); }
+  footer p { font-size:.7rem; color:rgba(255,255,255,.4); letter-spacing:.1em; }
+  .rules-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; border:2px solid var(--ink); }
+  @media(max-width:640px) { .rules-strip { grid-template-columns:1fr 1fr; } }
+  .rule-card { padding:24px 16px; background:var(--paper); border-right:2px solid var(--ink); text-align:center; transition:background .2s; }
+  .rule-card:last-child { border-right:none; }
+  .rule-card:hover { background:var(--highlight); }
+  .rule-num { font-size:3rem; font-family:'Playfair Display',serif; font-weight:900; color:var(--mist); line-height:1; }
+  .rule-title { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; margin:8px 0 6px; line-height:1.2; }
+  .rule-body { font-size:.67rem; color:var(--steel); line-height:1.5; }
+</style>
+</head>
+<body>
+<nav class="nav-back">
+  <a href="../index.html">← Back to Library</a>
+  <span class="sep">|</span>
+  <a href="../index.html" style="color:rgba(255,255,255,.25);">The Reading Room</a>
+  <span class="nav-title">So Good They Can't Ignore You — Cal Newport</span>
+</nav>
+<div class="alert-bar">🎸 "Follow your passion" is terrible advice. Passion is a side effect of mastery — not a prerequisite.</div>
+
+<section class="hero">
+  <div class="book-label">Visual Study Guide · Cal Newport · Career Strategy</div>
+  <h1>So Good They<br><span class="ac">Can't Ignore You</span></h1>
+  <p class="hero-sub">Why Skills Trump Passion in the Quest for Work You Love</p>
+  <div class="hero-tagline">Career Capital · The Craftsman Mindset · Control · Mission</div>
+  <div class="author">— Cal Newport · 2012 —</div>
+</section>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">00</div><div><div class="section-title">The Central Argument</div><div class="section-desc">Four rules, one thesis: build rare skills first — passion follows</div></div></div>
+  <div class="rules-strip scroll-fade">
+    <div class="rule-card"><div class="rule-num">1</div><div class="rule-title">Don't Follow Your Passion</div><div class="rule-body">The passion hypothesis is dangerous. Most compelling careers have little to do with pre-existing passions.</div></div>
+    <div class="rule-card"><div class="rule-num">2</div><div class="rule-title">Be So Good They Can't Ignore You</div><div class="rule-body">Adopt the Craftsman Mindset. Build Career Capital through deliberate practice.</div></div>
+    <div class="rule-card"><div class="rule-num">3</div><div class="rule-title">Turn Down a Promotion</div><div class="rule-body">Control over your work life is the most important currency for career satisfaction. Buy it with career capital.</div></div>
+    <div class="rule-card"><div class="rule-num">4</div><div class="rule-title">Think Small, Act Big</div><div class="rule-body">A unifying mission gives direction and momentum. But missions are found at the cutting edge, not through introspection.</div></div>
+  </div>
+</div>
+
+<div class="section-divider"><h2>Rule 1 — Don't Follow Your Passion</h2><p>The most dangerous career advice ever given</p></div>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">01</div><div><div class="section-title">The Passion Hypothesis vs Reality</div></div></div>
+  <div class="branch scroll-fade" style="max-width:800px;margin:0 auto;">
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="node bad" style="max-width:none;">
+        <div class="node-tag">The Dangerous Myth</div>
+        <div class="node-title">Passion Mindset</div>
+        <div class="node-body">"What can the world offer me?" Focus on what the job gives you — meaning, passion, fulfilment. Leads to chronic job-hopping and perpetual dissatisfaction when reality doesn't match fantasy.</div>
+      </div>
+    </div>
+    <div class="branch-divider"><div class="vs">vs</div></div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="node purple" style="max-width:none;">
+        <div class="node-tag">The Correct Frame</div>
+        <div class="node-title">Craftsman Mindset</div>
+        <div class="node-body">"What can I offer the world?" Focus on what you produce — the quality and value of your work. Passion is the natural byproduct of mastery. Build first. Feel later.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout scroll-fade">
+    <div class="callout-text">"Working right trumps finding the right work. The craftsman mindset asks you to leave behind self-centred concerns about whether your job is the right fit, and instead focus on becoming so good they can't ignore you."</div>
+    <div class="callout-attr">— Cal Newport</div>
+  </div>
+</div>
+
+<div class="section-divider"><h2>Rule 2 — Career Capital</h2><p>The rare and valuable skills that fund the career you want</p></div>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">02</div><div><div class="section-title">Building Career Capital</div><div class="section-desc">The career capital theory of great work</div></div></div>
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node outline" style="max-width:400px;text-align:center;">
+        <div class="node-tag">The Insight</div>
+        <div class="node-title">Great careers require rare and valuable skills (Career Capital)</div>
+        <div class="node-body">If you want a rare and valuable career, you must offer rare and valuable skills in return. Supply and demand.</div>
+      </div>
+    </div>
+    <div class="arrow-down pu"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node highlight">
+        <div class="node-tag">How to build it</div>
+        <div class="node-title">Deliberate Practice</div>
+        <div class="node-body">Stretch beyond current comfort zone. Get immediate feedback. Repeat. This is uncomfortable by design — that discomfort is the signal you're actually improving.</div>
+      </div>
+      <div class="node highlight">
+        <div class="node-tag">What blocks it</div>
+        <div class="node-title">The "Okay Plateau"</div>
+        <div class="node-body">Most people reach a competent level and stop pushing. They show up, do the job, and stagnate. Career capital requires deliberate discomfort, not just experience.</div>
+      </div>
+    </div>
+    <div class="arrow-down pu"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node purple" style="max-width:420px;text-align:center;">
+        <div class="node-tag">The Result</div>
+        <div class="node-title">Rare Skills → Rare Opportunities</div>
+        <div class="node-body">Creativity, impact, control, mission — these are the traits of great work. They require career capital to acquire. There are no shortcuts.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"><h2>Rules 3 & 4 — Control & Mission</h2><p>What to do with career capital once you have it</p></div>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">03</div><div><div class="section-title">Rule 3 — Control</div><div class="section-desc">The most important trait of compelling careers</div></div></div>
+  <div class="sequence scroll-fade">
+    <div class="seq-item"><div class="seq-dot"></div><div class="seq-num">→</div><div><div class="seq-title">Control Requires Capital</div><div class="seq-body">Trying to gain control before building career capital is a trap. You'll fail — the employer won't grant control to someone with no leverage. First: become valuable.</div></div></div>
+    <div class="seq-item"><div class="seq-dot"></div><div class="seq-num">→</div><div><div class="seq-title">Beware the Resistance</div><div class="seq-body">When you try to gain control, your employer will resist. This is a GOOD sign — it means you have enough capital that they want to keep you constrained. Push through.</div></div></div>
+    <div class="seq-item"><div class="seq-dot"></div><div class="seq-num">→</div><div><div class="seq-title">The Law of Financial Viability</div><div class="seq-body">Before pursuing a control-granting move, ask: "Will people pay for this?" Money is a neutral indicator that you're offering something valuable. No money = no capital.</div></div></div>
+  </div>
+
+  <div class="section-header" style="margin-top:60px;"><div class="section-num">04</div><div><div class="section-title">Rule 4 — Mission</div><div class="section-desc">A unifying goal that energises work beyond the day-to-day</div></div></div>
+  <div class="traits-grid scroll-fade">
+    <div class="trait"><div class="trait-icon">🔭</div><div class="trait-name">The Adjacent Possible</div><div class="trait-desc">Missions exist at the cutting edge of your field. You can only see them from there — not from the beginning of your career. Expertise first.</div></div>
+    <div class="trait"><div class="trait-icon">🧪</div><div class="trait-name">Little Bets</div><div class="trait-desc">Test your mission through small, concrete projects. Fail fast, learn fast. The mission clarifies through doing, not planning.</div></div>
+    <div class="trait"><div class="trait-icon">🦠</div><div class="trait-name">Remarkability</div><div class="trait-desc">Missions succeed when they produce work that's remarkable — "worth talking about." Seth Godin's Purple Cow, applied to careers.</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">∞</div><div><div class="section-title">The 5 Career Laws</div></div></div>
+  <div class="traits-grid scroll-fade">
+    <div class="trait"><div class="trait-icon">🛠️</div><div class="trait-name">Skills Before Passion</div><div class="trait-desc">Passion is earned, not discovered. Build mastery. The love follows the competence.</div></div>
+    <div class="trait"><div class="trait-icon">🏋️</div><div class="trait-name">Deliberate Practice Only</div><div class="trait-desc">Time spent in your comfort zone doesn't build capital. Stretch. Get feedback. Repeat uncomfortably.</div></div>
+    <div class="trait"><div class="trait-icon">💰</div><div class="trait-name">Capital Buys Control</div><div class="trait-desc">Freedom requires leverage. Leverage requires rarity. Rarity requires deliberate practice. No shortcuts.</div></div>
+    <div class="trait"><div class="trait-icon">🎯</div><div class="trait-name">Mission Lives at the Edge</div><div class="trait-desc">You can't find your mission through introspection. You find it by reaching the frontier of your field and looking around.</div></div>
+    <div class="trait"><div class="trait-icon">🏆</div><div class="trait-name">Be So Good They Can't Ignore You</div><div class="trait-desc">Steve Martin's advice. Not a metaphor. Literally: become undeniably excellent. Everything else follows.</div></div>
+  </div>
+</div>
+
+<footer>
+  <h3>"Passion comes after you put in the hard work to become excellent at something valuable."</h3>
+  <p style="margin-top:8px;">— So Good They Can't Ignore You by Cal Newport · Visual Study by ktx —</p>
+</footer>
+<script>
+  const o = new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');o.unobserve(x.target);}}),{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.scroll-fade').forEach(el=>o.observe(el));
+</script>
+</body></html>

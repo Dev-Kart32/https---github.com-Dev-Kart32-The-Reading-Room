@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reading Room — Visual Book Maps</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #0d0d0d;
+    --paper:     #f5f0e8;
+    --cream:     #ede8d8;
+    --mist:      #e8e3d3;
+    --steel:     #4a5568;
+    --highlight: #e8d5a3;
+    --rust:      #c0392b;
+    --gold:      #b8860b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.45;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 3px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    position: sticky; top: 0; z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .logo span { color: var(--gold); font-style: italic; }
+
+  .logo-rule {
+    width: 1px;
+    height: 28px;
+    background: rgba(255,255,255,0.15);
+    flex-shrink: 0;
+  }
+
+  .logo-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    flex: 1;
+    position: relative;
+    max-width: 440px;
+    margin-left: auto;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.35);
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    padding: 9px 14px 9px 36px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  #search::placeholder { color: rgba(255,255,255,0.3); }
+
+  #search:focus {
+    border-color: var(--gold);
+    background: rgba(255,255,255,0.12);
+  }
+
+  /* ── HERO STRIP ── */
+  .hero-strip {
+    border-bottom: 2px solid var(--ink);
+    background: var(--cream);
+    padding: 64px 32px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-strip::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 5px;
+    background: repeating-linear-gradient(
+      90deg, var(--gold) 0, var(--gold) 24px,
+      transparent 24px, transparent 32px
+    );
+  }
+
+  /* Background big number */
+  .hero-bg-text {
+    position: absolute;
+    right: -10px; top: -20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 18rem;
+    font-weight: 900;
+    color: rgba(0,0,0,0.04);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-strip-inner { max-width: 1200px; margin: 0 auto; position: relative; }
+
+  .hero-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 16px;
+    border-left: 3px solid var(--gold);
+    padding-left: 12px;
+  }
+
+  .hero-strip h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  .hero-strip h1 em { color: var(--rust); font-style: italic; }
+
+  .hero-strip p {
+    font-size: 0.78rem;
+    color: var(--steel);
+    line-height: 1.7;
+    max-width: 560px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── FILTER TABS ── */
+  .filter-bar {
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+    position: sticky;
+    top: 64px;
+    z-index: 90;
+  }
+
+  .filter-bar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filter-bar-inner::-webkit-scrollbar { display: none; }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--mist);
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    color: var(--steel);
+    white-space: nowrap;
+    transition: all 0.15s;
+    margin-bottom: -2px;
+  }
+
+  .filter-btn:first-child { border-left: 1px solid var(--mist); }
+
+  .filter-btn:hover { color: var(--ink); background: var(--cream); }
+
+  .filter-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+    font-weight: 500;
+    background: var(--paper);
+  }
+
+  .count-badge {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.5rem;
+    padding: 1px 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .filter-btn.active .count-badge { background: var(--gold); }
+
+  /* ── MAIN GRID AREA ── */
+  .grid-area {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  .grid-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--mist);
+  }
+
+  .grid-count {
+    font-size: 0.65rem;
+    color: var(--steel);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .grid-count strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .add-hint {
+    font-size: 0.6rem;
+    color: var(--steel);
+    letter-spacing: 0.1em;
+    border: 1px dashed var(--steel);
+    padding: 5px 12px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .add-hint:hover { opacity: 1; }
+
+  /* ── BOOK TILES GRID ── */
+  #tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2px;
+  }
+
+  /* ── BOOK TILE ── */
+  .tile {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    animation: tileIn 0.35s ease both;
+  }
+
+  @keyframes tileIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .tile:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 6px 6px 0 var(--ink);
+    z-index: 2;
+  }
+
+  .tile-accent-bar {
+    height: 5px;
+    width: 100%;
+    transition: height 0.2s;
+  }
+
+  .tile:hover .tile-accent-bar { height: 8px; }
+
+  .tile-body {
+    padding: 28px 28px 20px;
+  }
+
+  .tile-category {
+    font-size: 0.55rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tile-category::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: var(--steel);
+  }
+
+  .tile-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  .tile-author {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: var(--steel);
+    margin-bottom: 16px;
+  }
+
+  .tile-author span {
+    font-style: normal;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--steel);
+    opacity: 0.6;
+    margin-left: 6px;
+  }
+
+  .tile-desc {
+    font-size: 0.72rem;
+    line-height: 1.65;
+    color: var(--steel);
+    margin-bottom: 20px;
+  }
+
+  .tile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+
+  .tile-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border: 1px solid var(--mist);
+    color: var(--steel);
+    background: var(--cream);
+    transition: border-color 0.15s;
+  }
+
+  .tile:hover .tile-tag { border-color: currentColor; }
+
+  .tile-footer {
+    padding: 14px 28px;
+    border-top: 1px solid var(--mist);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--cream);
+    transition: background 0.2s;
+  }
+
+  .tile:hover .tile-footer { background: var(--highlight); }
+
+  .tile-cta {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tile-arrow {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+
+  .tile:hover .tile-arrow { transform: translateX(4px); }
+
+  /* ── EMPTY STATE ── */
+  #empty-state {
+    display: none;
+    grid-column: 1 / -1;
+    padding: 80px 20px;
+    text-align: center;
+    border: 2px dashed var(--mist);
+  }
+
+  #empty-state h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--steel);
+    margin-bottom: 8px;
+  }
+
+  #empty-state p {
+    font-size: 0.7rem;
+    color: var(--steel);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── HOW TO ADD ── */
+  .how-to-add {
+    border: 2px solid var(--ink);
+    margin-top: 64px;
+    background: var(--cream);
+  }
+
+  .how-to-add-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .how-to-add-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .how-to-add-header .pill {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 3px 10px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .how-to-add-body {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-size: 1.6rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: var(--mist);
+    line-height: 1;
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .step-title {
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .step-body {
+    font-size: 0.67rem;
+    color: var(--steel);
+    line-height: 1.6;
+  }
+
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    background: var(--ink);
+    color: var(--gold);
+    padding: 2px 6px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 3px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 40px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  footer .f-left {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.5);
+  }
+
+  footer .f-left strong { color: var(--gold); font-style: normal; }
+
+  footer .f-right {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .hero-strip { padding: 40px 20px 36px; }
+    .grid-area { padding: 32px 20px 60px; }
+    .header-inner { padding: 0 20px; gap: 16px; }
+    .logo-sub { display: none; }
+    .logo-rule { display: none; }
+    #tile-grid { grid-template-columns: 1fr; }
+    .filter-bar-inner { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">The <span>Reading</span> Room</div>
+    <div class="logo-rule"></div>
+    <div class="logo-sub">Visual Book Maps</div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search" placeholder="Search titles, authors, tags…" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+</header>
+
+<!-- ── HERO STRIP ── -->
+<section class="hero-strip">
+  <div class="hero-bg-text">📚</div>
+  <div class="hero-strip-inner">
+    <div class="hero-eyebrow">Visual Study Library</div>
+    <h1>Books as<br><em>Diagrams.</em></h1>
+    <p>Every book here is broken into flowcharts, decision trees, and visual maps — so you can absorb the core ideas in minutes, not hours. No login. No noise. Just the knowledge.</p>
+  </div>
+</section>
+
+<!-- ── FILTER BAR ── -->
+<nav class="filter-bar">
+  <div class="filter-bar-inner" id="filter-bar">
+    <!-- Populated by JS from catalog.json -->
+  </div>
+</nav>
+
+<!-- ── GRID ── -->
+<main class="grid-area">
+  <div class="grid-meta">
+    <div class="grid-count" id="grid-count">Loading…</div>
+  </div>
+
+  <div id="tile-grid">
+    <div id="empty-state">
+      <h3>No matches found.</h3>
+      <p>Try a different search term or category.</p>
+    </div>
+  </div>
+
+ 
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="f-left">The <strong>Reading Room</strong> — Visual Study Library</div>
+  <div class="f-right">Static · No Login · GitHub Pages</div>
+</footer>
+
+<!-- ── JS ── -->
+<script>
+  let allBooks = [];
+  let activeCategory = 'all';
+  let searchQuery = '';
+
+  // ── Load catalog ──
+  async function loadCatalog() {
+    try {
+      const res = await fetch('data/catalog.json');
+      const data = await res.json();
+      allBooks = data.books;
+      buildFilterBar(data.categories, data.books);
+      render();
+    } catch (e) {
+      document.getElementById('grid-count').textContent = 'Could not load catalog.json';
+      console.error('Catalog load failed:', e);
+    }
+  }
+
+  // ── Build filter tabs ──
+  function buildFilterBar(categories, books) {
+    const bar = document.getElementById('filter-bar');
+    bar.innerHTML = '';
+
+    categories.forEach(cat => {
+      const count = cat.id === 'all'
+        ? books.length
+        : books.filter(b => b.category === cat.id || b.tags.includes(cat.id)).length;
+
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn' + (cat.id === 'all' ? ' active' : '');
+      btn.dataset.cat = cat.id;
+      btn.innerHTML = `${cat.label}<span class="count-badge">${count}</span>`;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = cat.id;
+        render();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  // ── Filter logic ──
+  function getFiltered() {
+    return allBooks.filter(book => {
+      const matchesCat = activeCategory === 'all'
+        || book.category === activeCategory
+        || book.tags.includes(activeCategory);
+
+      const q = searchQuery.toLowerCase().trim();
+      const matchesSearch = !q
+        || book.title.toLowerCase().includes(q)
+        || book.author.toLowerCase().includes(q)
+        || book.tags.some(t => t.includes(q))
+        || book.description.toLowerCase().includes(q);
+
+      return matchesCat && matchesSearch;
+    });
+  }
+
+  // ── Render tiles ──
+  function render() {
+    const grid = document.getElementById('tile-grid');
+    const empty = document.getElementById('empty-state');
+    const countEl = document.getElementById('grid-count');
+
+    // Remove existing tiles (keep empty-state node)
+    Array.from(grid.children).forEach(child => {
+      if (child.id !== 'empty-state') child.remove();
+    });
+
+    const filtered = getFiltered();
+    countEl.innerHTML = `Showing <strong>${filtered.length}</strong> of <strong>${allBooks.length}</strong> titles`;
+
+    if (filtered.length === 0) {
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+
+    filtered.forEach((book, i) => {
+      const tile = document.createElement('a');
+      tile.href = book.file;
+      tile.className = 'tile';
+      tile.style.animationDelay = `${i * 55}ms`;
+
+      tile.innerHTML = `
+        <div class="tile-accent-bar" style="background:${book.accent}"></div>
+        <div class="tile-body">
+          <div class="tile-category">${book.category}</div>
+          <div class="tile-title">${book.title}</div>
+          <div class="tile-author">${book.author} <span>· ${book.year}</span></div>
+          <div class="tile-desc">${book.description}</div>
+          <div class="tile-tags">
+            ${book.tags.slice(0, 4).map(t => `<span class="tile-tag">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="tile-footer">
+          <span class="tile-cta">View Visual Map <span class="tile-arrow">→</span></span>
+          <span style="font-size:0.58rem;color:var(--steel);letter-spacing:0.1em;text-transform:uppercase;">${book.category}</span>
+        </div>
+      `;
+
+      grid.insertBefore(tile, empty);
+    });
+  }
+
+  // ── Search ──
+  const searchInput = document.getElementById('search');
+  let debounceTimer;
+
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      searchQuery = searchInput.value;
+      render();
+    }, 180);
+  });
+
+  // ── Keyboard shortcut: / focuses search ──
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+    if (e.key === 'Escape') {
+      searchInput.value = '';
+      searchQuery = '';
+      render();
+      searchInput.blur();
+    }
+  });
+
+  // ── Boot ──
+  loadCatalog();
+</script>
+</body>
+</html>

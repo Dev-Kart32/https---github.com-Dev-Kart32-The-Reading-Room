@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Obstacle Is the Way — Visual Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8d8;
+    --rust: #c0392b;
+    --gold: #b8860b;
+    --steel: #4a5568;
+    --mist: #e8e3d3;
+    --highlight: #e8d5a3;
+    --stone: #2c3e50;
+    --olive: #6b7c3f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* ALERT BAR */
+  .alert-bar {
+    background: var(--stone);
+    color: var(--paper);
+    padding: 10px 20px;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-align: center;
+    text-transform: uppercase;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 20px;
+    position: relative;
+    border-bottom: 3px solid var(--ink);
+    background: var(--stone);
+    color: var(--paper);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 6px;
+    background: repeating-linear-gradient(90deg, var(--gold) 0, var(--gold) 20px, transparent 20px, transparent 30px);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,0.02) 40px,
+      rgba(255,255,255,0.02) 41px
+    );
+    pointer-events: none;
+  }
+
+  .book-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 24px;
+    border: 1px solid rgba(255,255,255,0.2);
+    display: inline-block;
+    padding: 6px 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 9vw, 7.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 .accent { color: var(--gold); font-style: italic; }
+
+  .hero-sub {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: rgba(255,255,255,0.6);
+    margin: 24px 0 16px;
+    max-width: 600px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-tagline {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .author {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  .big-quote {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 22rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.03);
+    top: -40px;
+    right: 20px;
+    line-height: 1;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* SECTIONS */
+  .section {
+    padding: 80px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 60px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .section-num {
+    font-size: 4rem;
+    font-weight: 500;
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .section-desc {
+    font-size: 0.8rem;
+    color: var(--steel);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* FLOWCHART */
+  .flowchart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+
+  .flow-row {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  /* NODES */
+  .node {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 20px 24px;
+    position: relative;
+    cursor: default;
+    transition: transform 0.2s, box-shadow 0.2s;
+    min-width: 200px;
+    max-width: 280px;
+    border: 2px solid var(--ink);
+  }
+
+  .node:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 5px 5px 0 var(--gold);
+  }
+
+  .node.stone {
+    background: var(--stone);
+    border-color: var(--stone);
+  }
+
+  .node.stone:hover { box-shadow: 5px 5px 0 var(--gold); }
+
+  .node.danger {
+    background: var(--rust);
+    border-color: var(--rust);
+  }
+
+  .node.danger:hover { box-shadow: 5px 5px 0 var(--ink); }
+
+  .node.highlight {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+  }
+
+  .node.highlight:hover { box-shadow: 5px 5px 0 var(--gold); }
+
+  .node.gold {
+    background: var(--gold);
+    color: var(--paper);
+    border-color: var(--gold);
+  }
+
+  .node.olive {
+    background: var(--olive);
+    color: var(--paper);
+    border-color: var(--olive);
+  }
+
+  .node.outline {
+    background: transparent;
+    color: var(--ink);
+    border: 2px dashed var(--steel);
+  }
+
+  .node-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .node-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .node-body {
+    font-size: 0.72rem;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+
+  /* ARROWS */
+  .arrow-down {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 4px 0;
+    color: var(--steel);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    z-index: 1;
+  }
+
+  .arrow-down .shaft {
+    width: 2px;
+    height: 30px;
+    background: var(--steel);
+  }
+
+  .arrow-down .head {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 10px solid var(--steel);
+  }
+
+  .arrow-down.gold .shaft { background: var(--gold); }
+  .arrow-down.gold .head { border-top-color: var(--gold); }
+
+  .arrow-down.rust .shaft { background: var(--rust); }
+  .arrow-down.rust .head { border-top-color: var(--rust); }
+
+  .arrow-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    margin: 4px 0;
+    color: var(--steel);
+  }
+
+  /* BRANCH */
+  .branch {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .branch-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+
+  .vs {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: var(--steel);
+    font-weight: 400;
+  }
+
+  /* DECISION TREE */
+  .dtree {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .dtree-question {
+    background: var(--stone);
+    color: var(--paper);
+    border: 2px solid var(--stone);
+    padding: 20px 28px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    position: relative;
+  }
+
+  .dtree-question .node-title { font-size: 1rem; }
+
+  .dtree-branches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    width: 100%;
+    max-width: 700px;
+    border-top: 2px solid var(--ink);
+  }
+
+  .dtree-branch-left, .dtree-branch-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dtree-branch-left { border-right: 1px solid var(--mist); }
+
+  .dtree-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dtree-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    margin: 8px 0;
+  }
+
+  .dtree-label.yes { color: var(--olive); border: 1px solid var(--olive); }
+  .dtree-label.no { color: var(--rust); border: 1px solid var(--rust); }
+
+  .dtree-result {
+    padding: 16px 20px;
+    margin: 0 16px 20px;
+    text-align: center;
+    width: calc(100% - 32px);
+  }
+
+  /* TRAITS GRID */
+  .traits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 2px;
+    margin: 0;
+    border: 2px solid var(--ink);
+  }
+
+  .trait {
+    background: var(--cream);
+    padding: 16px;
+    border-right: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    transition: background 0.2s;
+  }
+
+  .trait:hover { background: var(--highlight); }
+
+  .trait-icon { font-size: 1.4rem; margin-bottom: 6px; }
+  .trait-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .trait-desc { font-size: 0.68rem; color: var(--steel); line-height: 1.5; }
+
+  /* QUOTE CALLOUT */
+  .callout {
+    background: var(--stone);
+    color: var(--paper);
+    padding: 32px 40px;
+    margin: 40px 0;
+    position: relative;
+    border-left: 8px solid var(--gold);
+  }
+
+  .callout-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    line-height: 1.6;
+  }
+
+  .callout-attr {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.4);
+    margin-top: 16px;
+    text-transform: uppercase;
+  }
+
+  /* SEQUENCE */
+  .sequence {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-left: 3px solid var(--ink);
+    margin-left: 20px;
+  }
+
+  .seq-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 0 20px 30px;
+    position: relative;
+    border-bottom: 1px solid var(--mist);
+    transition: background 0.15s;
+  }
+
+  .seq-item:hover { background: var(--highlight); margin-left: -3px; padding-left: 33px; }
+
+  .seq-dot {
+    position: absolute;
+    left: -10px;
+    top: 24px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--paper);
+    box-shadow: 0 0 0 2px var(--ink);
+    flex-shrink: 0;
+  }
+
+  .seq-dot.gold { background: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+  .seq-dot.stone { background: var(--stone); box-shadow: 0 0 0 2px var(--stone); }
+  .seq-dot.olive { background: var(--olive); box-shadow: 0 0 0 2px var(--olive); }
+
+  .seq-num { font-size: 0.6rem; color: var(--steel); min-width: 24px; padding-top: 3px; }
+
+  .seq-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .seq-body { font-size: 0.72rem; color: var(--steel); line-height: 1.6; }
+
+  /* COMPARE TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid var(--ink);
+  }
+
+  .compare-table th {
+    background: var(--stone);
+    color: var(--paper);
+    padding: 14px 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .compare-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--mist);
+    border-right: 1px solid var(--mist);
+    font-size: 0.73rem;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .compare-table tr:hover td { background: var(--highlight); }
+
+  .compare-table .row-label {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  /* MASTER FLOW */
+  .master-flow {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    flex-wrap: wrap;
+    border: 2px solid var(--ink);
+  }
+
+  .mf-step {
+    flex: 1;
+    min-width: 140px;
+    padding: 24px 16px;
+    border-right: 2px solid var(--ink);
+    position: relative;
+    background: var(--paper);
+    transition: background 0.2s;
+  }
+
+  .mf-step:hover { background: var(--highlight); }
+  .mf-step:last-child { border-right: none; }
+
+  .mf-step::after {
+    content: '→';
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    color: var(--steel);
+    z-index: 2;
+    background: var(--paper);
+    padding: 2px 0;
+  }
+
+  .mf-step.active { background: var(--stone); color: var(--paper); }
+  .mf-step.active:hover { background: var(--stone); }
+  .mf-step.active::after { background: var(--stone); color: var(--gold); }
+  .mf-step:last-child::after { display: none; }
+
+  .mf-num { font-size: 2rem; font-weight: 500; color: var(--mist); line-height: 1; margin-bottom: 8px; }
+  .mf-step.active .mf-num { color: rgba(255,255,255,0.15); }
+
+  .mf-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .mf-body { font-size: 0.67rem; color: var(--steel); line-height: 1.5; }
+  .mf-step.active .mf-body { color: rgba(255,255,255,0.55); }
+
+  /* SECTION DIVIDER */
+  .section-divider {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+    background: var(--cream);
+    margin: 40px 0;
+  }
+
+  .section-divider h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 900;
+  }
+
+  .section-divider p {
+    font-size: 0.75rem;
+    color: var(--steel);
+    letter-spacing: 0.15em;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* PILLAR CARDS */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    border: 2px solid var(--ink);
+  }
+
+  .pillar {
+    padding: 32px 24px;
+    border-right: 2px solid var(--ink);
+    background: var(--paper);
+    transition: background 0.2s;
+    position: relative;
+  }
+
+  .pillar:hover { background: var(--highlight); }
+  .pillar:last-child { border-right: none; }
+
+  .pillar-num {
+    font-size: 3.5rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    color: var(--mist);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .pillar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .pillar-subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .pillar-body { font-size: 0.73rem; color: var(--steel); line-height: 1.6; }
+
+  /* STOIC PHILOSOPHERS STRIP */
+  .philosophers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    border: 2px solid var(--ink);
+    margin: 20px 0;
+  }
+
+  .philosopher {
+    flex: 1;
+    min-width: 160px;
+    padding: 20px;
+    background: var(--cream);
+    border-right: 1px solid var(--ink);
+    transition: background 0.2s;
+  }
+
+  .philosopher:hover { background: var(--highlight); }
+  .philosopher:last-child { border-right: none; }
+
+  .phil-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .phil-role {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .phil-lesson { font-size: 0.68rem; color: var(--steel); line-height: 1.5; }
+
+  /* TAGS */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border: 1px solid var(--ink);
+    background: transparent;
+  }
+  .tag.gold { border-color: var(--gold); color: var(--gold); }
+  .tag.stone { border-color: var(--stone); color: var(--stone); }
+  .tag.olive { border-color: var(--olive); color: var(--olive); }
+
+  /* SCROLL ANIM */
+  .scroll-fade {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .scroll-fade.visible { opacity: 1; transform: translateY(0); }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 20px;
+    text-align: center;
+    border-top: 3px solid var(--ink);
+    background: var(--stone);
+    color: var(--paper);
+  }
+
+  footer h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    margin-bottom: 12px;
+    color: var(--gold);
+  }
+
+  footer p { font-size: 0.7rem; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; }
+
+  /* OBSTACLE METER */
+  .obstacle-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 20px 0;
+  }
+
+  .obs-row {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+  }
+
+  .obs-label {
+    background: var(--stone);
+    color: var(--paper);
+    padding: 14px 20px;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    min-width: 160px;
+    display: flex;
+    align-items: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  .obs-content {
+    background: var(--cream);
+    padding: 14px 20px;
+    flex: 1;
+    font-size: 0.73rem;
+    color: var(--ink);
+    line-height: 1.5;
+    border-left: 4px solid var(--gold);
+    transition: background 0.2s;
+  }
+
+  .obs-content:hover { background: var(--highlight); }
+
+  .obs-result {
+    background: var(--gold);
+    color: var(--paper);
+    padding: 14px 20px;
+    font-size: 0.73rem;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="alert-bar">⚡ The Impediment to Action Advances Action — What Stands in the Way Becomes the Way ⚡</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="big-quote">⚔</div>
+  <div class="book-label">Visual Study Guide · Ryan Holiday · Stoic Philosophy</div>
+  <h1>The Obstacle<br>Is the <span class="accent">Way</span></h1>
+  <p class="hero-sub">The Timeless Art of Turning Trials into Triumph</p>
+  <div class="hero-tagline">Perception · Action · Will — The Three Disciplines of Marcus Aurelius</div>
+  <div class="author">— Ryan Holiday · 2014 · Based on Stoic Philosophy —</div>
+</section>
+
+<!-- MASTER OVERVIEW -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">00</div>
+    <div>
+      <div class="section-title">The Book at a Glance</div>
+      <div class="section-desc">Three disciplines, one insight: your obstacle is not in the way — it IS the way</div>
+    </div>
+  </div>
+
+  <div class="master-flow scroll-fade">
+    <div class="mf-step">
+      <div class="mf-num">I</div>
+      <div class="mf-title">Perception</div>
+      <div class="mf-body">How you SEE the obstacle. Control your perspective before you act.</div>
+    </div>
+    <div class="mf-step">
+      <div class="mf-num">II</div>
+      <div class="mf-title">Action</div>
+      <div class="mf-body">How you ACT on the obstacle. Persistent, creative, relentless movement.</div>
+    </div>
+    <div class="mf-step">
+      <div class="mf-num">III</div>
+      <div class="mf-title">Will</div>
+      <div class="mf-body">What you ENDURE when nothing else works. The inner citadel no one can take.</div>
+    </div>
+    <div class="mf-step active">
+      <div class="mf-num">→</div>
+      <div class="mf-title">The Result</div>
+      <div class="mf-body">Every obstacle becomes fuel. Nothing can stop you because everything feeds you.</div>
+    </div>
+  </div>
+
+  <div class="callout scroll-fade">
+    <div class="callout-text">"The obstacle in the path becomes the path. Never forget, within every obstacle is an opportunity to improve our condition."</div>
+    <div class="callout-attr">— Ryan Holiday, The Obstacle Is the Way</div>
+  </div>
+</div>
+
+<!-- STOIC FOUNDATION -->
+<div class="section-divider">
+  <h2>The Stoic Foundation</h2>
+  <p>The philosophers who built this framework · 2000 years of field-tested wisdom</p>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">♦</div>
+    <div>
+      <div class="section-title">The Stoics Who Inspired This Book</div>
+      <div class="section-desc">Not armchair philosophers — soldiers, emperors, slaves who lived it</div>
+    </div>
+  </div>
+
+  <div class="philosophers scroll-fade">
+    <div class="philosopher">
+      <div class="phil-name">Marcus Aurelius</div>
+      <div class="phil-role">Emperor of Rome · 161–180 AD</div>
+      <div class="phil-lesson">Led an empire while facing plagues, wars, betrayal. Wrote Meditations as a private journal. Proof that power and philosophy are not incompatible.</div>
+    </div>
+    <div class="philosopher">
+      <div class="phil-name">Epictetus</div>
+      <div class="phil-role">Former Slave · Stoic Teacher</div>
+      <div class="phil-lesson">Born a slave, crippled by his master. Became the most influential Stoic teacher. The dichotomy of control — his entire philosophy — emerged from having nothing.</div>
+    </div>
+    <div class="philosopher">
+      <div class="phil-name">Seneca</div>
+      <div class="phil-role">Statesman · Philosopher · Writer</div>
+      <div class="phil-lesson">Exiled twice. Nearly executed. Wrote his greatest works under Nero's shadow. "Difficulties strengthen the mind as labor does the body."</div>
+    </div>
+    <div class="philosopher">
+      <div class="phil-name">Demosthenes</div>
+      <div class="phil-role">Athenian Orator · Statesman</div>
+      <div class="phil-lesson">Speech impediment, sickly, fatherless at seven. Became Athens' greatest orator by training with pebbles in his mouth. Obstacle → strength.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK I: PERCEPTION -->
+<div class="section-divider">
+  <h2>Part I — Perception</h2>
+  <p>See clearly · Remove emotion · Choose your frame · The obstacle is neutral until you name it</p>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div>
+      <div class="section-title">The Discipline of Perception</div>
+      <div class="section-desc">You can't control what happens. You can always control how you see it.</div>
+    </div>
+  </div>
+
+  <!-- Core perception flowchart -->
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node stone" style="max-width:380px;text-align:center;">
+        <div class="node-tag">The Setup</div>
+        <div class="node-title">An Obstacle Appears</div>
+        <div class="node-body">A setback. A rejection. A failure. A crisis. Something blocking your path.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node danger">
+        <div class="node-tag">Untrained Response</div>
+        <div class="node-title">Emotional Reaction</div>
+        <div class="node-body">Panic. Rage. Despair. Ego. Your lizard brain assigns catastrophic meaning to a neutral event.</div>
+      </div>
+      <div class="node olive" style="max-width:240px;text-align:center;align-self:center;">
+        <div class="node-tag">The Stoic Move</div>
+        <div class="node-title">Pause. Observe. Re-frame.</div>
+        <div class="node-body">Apply the discipline of perception before doing anything else.</div>
+      </div>
+      <div class="node gold">
+        <div class="node-tag">Trained Response</div>
+        <div class="node-title">Objective Assessment</div>
+        <div class="node-body">Strip away the story. What literally happened? Separate event from interpretation.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node highlight" style="max-width:500px;text-align:center;">
+        <div class="node-tag">The Insight</div>
+        <div class="node-title">The Obstacle Contains the Opportunity</div>
+        <div class="node-body">Once emotion is removed, you can see clearly what the obstacle is actually offering you — the hidden advantage, the forced growth, the unexpected door.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Perception Tools -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">01.1</div>
+    <div>
+      <div class="section-title">The 6 Perception Tools</div>
+      <div class="section-desc">Specific mental moves to transform how you see</div>
+    </div>
+  </div>
+
+  <div class="traits-grid scroll-fade">
+    <div class="trait">
+      <div class="trait-icon">🔬</div>
+      <div class="trait-name">Objectivity</div>
+      <div class="trait-desc">See the event as a scientist sees data. No story, no drama. Just: what happened, exactly?</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">📏</div>
+      <div class="trait-name">Limit Your Perspective</div>
+      <div class="trait-desc">When inside the storm, zoom out. History shows this has happened before. Others survived worse.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🌊</div>
+      <div class="trait-name">Alter Your Perspective</div>
+      <div class="trait-desc">"Is this a problem or an opportunity in disguise?" Ask repeatedly until the answer shifts.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">⚖️</div>
+      <div class="trait-name">Is It Really Bad?</div>
+      <div class="trait-desc">Most "catastrophes" are inconveniences. Use historical scale. Is it plague-level bad? Wars? No? Move on.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🔄</div>
+      <div class="trait-name">Think Differently</div>
+      <div class="trait-desc">Failure as teacher. Rejection as redirection. Loss as lightening the load. Flip it.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🧘</div>
+      <div class="trait-name">Steady Nerves</div>
+      <div class="trait-desc">Panic is contagious. Calm is also contagious. The Stoic leader's composure becomes everyone's anchor.</div>
+    </div>
+  </div>
+
+  <!-- The Perception Decision Tree -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">01.2</div>
+    <div>
+      <div class="section-title">The Stoic Perception Decision Tree</div>
+      <div class="section-desc">Walk any obstacle through this before reacting</div>
+    </div>
+  </div>
+
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node stone" style="max-width:380px;text-align:center;">
+        <div class="node-tag">Start Here</div>
+        <div class="node-title">Something bad happened</div>
+        <div class="node-body">Real or perceived setback. Your first instinct is resistance, fear, or anger.</div>
+      </div>
+    </div>
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node outline" style="text-align:center;max-width:380px;">
+        <div class="node-tag">Question 1</div>
+        <div class="node-title">Can I control this?</div>
+      </div>
+    </div>
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+    <div class="branch">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span class="dtree-label yes">Yes — I can influence it</span>
+        <div class="node olive" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">Proceed to</div>
+          <div class="node-title">Part II — Action</div>
+          <div class="node-body">Direct your energy. Act persistently. See below.</div>
+        </div>
+      </div>
+      <div class="branch-divider"><div class="vs">↓</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span class="dtree-label no">No — outside my control</span>
+        <div class="node stone" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">Proceed to</div>
+          <div class="node-title">Part III — Will</div>
+          <div class="node-body">Accept. Endure. Extract meaning. See below.</div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node gold" style="max-width:420px;text-align:center;">
+        <div class="node-tag">Either Way</div>
+        <div class="node-title">The Obstacle Feeds You</div>
+        <div class="node-body">Action path: you grow through doing. Will path: you grow through enduring. There is no losing move — only two different kinds of winning.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK II: ACTION -->
+<div class="section-divider">
+  <h2>Part II — Action</h2>
+  <p>Move. Iterate. Persist. Every step forward, even in the wrong direction, beats standing still</p>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div>
+      <div class="section-title">The Discipline of Action</div>
+      <div class="section-desc">Get moving. Stay moving. Use the obstacle as fuel, not brake.</div>
+    </div>
+  </div>
+
+  <div class="callout scroll-fade">
+    <div class="callout-text">"We must all either wear out or rust out, every one of us. My choice is to wear out."</div>
+    <div class="callout-attr">— Theodore Roosevelt, quoted in The Obstacle Is the Way</div>
+  </div>
+
+  <!-- Action Principles -->
+  <div class="pillars scroll-fade">
+    <div class="pillar">
+      <div class="pillar-num">I</div>
+      <div class="pillar-subtitle">Principle of Action</div>
+      <div class="pillar-title">Get Moving. Now.</div>
+      <div class="pillar-body">The first step is always the hardest. Not because it's actually difficult — but because inaction has momentum too. Break it with any movement, however small. The body in motion stays in motion.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">II</div>
+      <div class="pillar-subtitle">Principle of Persistence</div>
+      <div class="pillar-title">Iterate. Don't Quit.</div>
+      <div class="pillar-body">You will fail. The obstacle will push back. What you cannot do head-on, you do at an angle. What one approach fails, another succeeds. The water doesn't argue with the rock. It goes around it.</div>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">III</div>
+      <div class="pillar-subtitle">Principle of Process</div>
+      <div class="pillar-title">Focus on What's In Front</div>
+      <div class="pillar-body">Don't think about the mountain. Think about this step. Right now. Nick Saban's process: Do your job on this play. Not the season — this play. This word. This line of code. Right now.</div>
+    </div>
+  </div>
+
+  <!-- The Action Loop -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">02.1</div>
+    <div>
+      <div class="section-title">The Stoic Action Loop</div>
+      <div class="section-desc">How a Stoic moves through resistance — iterative, relentless, creative</div>
+    </div>
+  </div>
+
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node stone">
+        <div class="node-tag">Step 1</div>
+        <div class="node-title">Attempt the Direct Path</div>
+        <div class="node-body">Try the obvious approach first. Don't be clever when simple works.</div>
+      </div>
+    </div>
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node outline" style="text-align:center;max-width:300px;">
+        <div class="node-tag">Decision Point</div>
+        <div class="node-title">Did it work?</div>
+      </div>
+    </div>
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+    <div class="branch">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span class="dtree-label yes">Yes</span>
+        <div class="node gold" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">Done</div>
+          <div class="node-title">Move Forward</div>
+          <div class="node-body">Capture the learning. Apply to the next obstacle.</div>
+        </div>
+      </div>
+      <div class="branch-divider"><div class="vs">↔</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span class="dtree-label no">No — blocked</span>
+        <div class="node stone" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">The Stoic Move</div>
+          <div class="node-title">Pivot. Adapt. Try Again.</div>
+          <div class="node-body">Failure is data. Adjust the angle. Try differently. Amor Fati — love it.</div>
+        </div>
+      </div>
+    </div>
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node olive" style="max-width:420px;text-align:center;">
+        <div class="node-tag">The Key Insight</div>
+        <div class="node-title">Each Failure Narrows the Path to Success</div>
+        <div class="node-body">You are not failing. You are discovering what doesn't work — which is just as valuable as discovering what does. Edison didn't fail 10,000 times. He found 10,000 ways that don't work.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Famous Obstacle-Turners -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">02.2</div>
+    <div>
+      <div class="section-title">Historical Examples Holiday Uses</div>
+      <div class="section-desc">Real people who turned specific obstacles into specific wins</div>
+    </div>
+  </div>
+
+  <div class="sequence scroll-fade">
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">→</div>
+      <div class="seq-content">
+        <div class="seq-title">Rockefeller — Panic of 1857</div>
+        <div class="seq-body">Started his career during a financial crisis. While others fled, he treated the collapse as a master class in economics. He studied it, learned from it, and used it to build habits that would make him the world's richest man.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">→</div>
+      <div class="seq-content">
+        <div class="seq-title">Amelia Earhart — Couldn't Fly Solo</div>
+        <div class="seq-body">Airlines wouldn't hire female pilots. She took what was available — passenger flights as a publicity figurehead. Used the visibility to fund her own records and missions. The door she wanted was closed. She built another one.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">→</div>
+      <div class="seq-content">
+        <div class="seq-title">Eisenhower — Missed WW1</div>
+        <div class="seq-body">Didn't see combat in World War I. Rather than despair, he became the Army's best trainer of tank warfare. The very gap in his resume became the expertise that made him Supreme Allied Commander in WW2.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">→</div>
+      <div class="seq-content">
+        <div class="seq-title">Steve Jobs — Fired from Apple</div>
+        <div class="seq-body">Humiliating public ejection from his own company. Used the years away to build Pixar and NeXT. Returned with the humility, range, and clarity he had lacked the first time. The exile made him.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot stone"></div>
+      <div class="seq-num">→</div>
+      <div class="seq-content">
+        <div class="seq-title">Thomas Edison — Factory Fire</div>
+        <div class="seq-body">At 67, watched his entire lab burn to the ground — years of work, irreplaceable prototypes, everything. His response: "There go all our mistakes." Started rebuilding the next morning. Launched three new products within weeks.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK III: WILL -->
+<div class="section-divider">
+  <h2>Part III — Will</h2>
+  <p>The inner citadel · What cannot be taken · When action fails, will sustains</p>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div>
+      <div class="section-title">The Discipline of Will</div>
+      <div class="section-desc">When you've done everything you can do — this is what remains.</div>
+    </div>
+  </div>
+
+  <div class="callout scroll-fade">
+    <div class="callout-text">"You have power over your mind, not outside events. Realize this, and you will find strength."</div>
+    <div class="callout-attr">— Marcus Aurelius</div>
+  </div>
+
+  <!-- Will as the inner citadel -->
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node stone" style="max-width:400px;text-align:center;">
+        <div class="node-tag">The Situation</div>
+        <div class="node-title">The Obstacle Cannot Be Overcome</div>
+        <div class="node-body">Illness. Death. Loss. Injustice. Things fully outside your control. Perception and Action have limits. Will does not.</div>
+      </div>
+    </div>
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node highlight">
+        <div class="node-tag">Will Principle 1</div>
+        <div class="node-title">Amor Fati</div>
+        <div class="node-body">"Love of fate." Don't just accept what happens — love it. Embrace it as exactly what was needed. Even your worst moment contains something to use.</div>
+      </div>
+      <div class="node highlight">
+        <div class="node-tag">Will Principle 2</div>
+        <div class="node-title">Memento Mori</div>
+        <div class="node-body">"Remember you will die." This obstacle, whatever it is, is temporary. You are temporary. Act accordingly — with urgency and detachment simultaneously.</div>
+      </div>
+      <div class="node highlight">
+        <div class="node-tag">Will Principle 3</div>
+        <div class="node-title">The Inner Citadel</div>
+        <div class="node-body">Your mind is a fortress. Everything outside it can be taken. Nothing inside it — not your judgment, values, or chosen response — can ever be touched.</div>
+      </div>
+    </div>
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+    <div class="flow-row">
+      <div class="node gold" style="max-width:420px;text-align:center;">
+        <div class="node-tag">The Result</div>
+        <div class="node-title">Unbreakable</div>
+        <div class="node-body">A person who cannot be ruined by external events. Truly free — because their freedom lives inside, not outside.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Will Principles -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">03.1</div>
+    <div>
+      <div class="section-title">Building the Inner Citadel</div>
+      <div class="section-desc">The practices Marcus Aurelius used — and Holiday prescribes</div>
+    </div>
+  </div>
+
+  <div class="traits-grid scroll-fade">
+    <div class="trait">
+      <div class="trait-icon">🪨</div>
+      <div class="trait-name">Premeditation of Evil</div>
+      <div class="trait-desc">Visualize what could go wrong — in advance. When it happens, you've already been there. You're not surprised. You're prepared.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🔥</div>
+      <div class="trait-name">Amor Fati</div>
+      <div class="trait-desc">"It happened. It is what it is. What can I do with it?" Not acceptance as resignation — acceptance as the beginning of transformation.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🏹</div>
+      <div class="trait-name">Perseverance</div>
+      <div class="trait-desc">Not heroic, dramatic effort — quiet, daily, disciplined showing up. Water doesn't force the rock. It outlasts it.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🌿</div>
+      <div class="trait-name">Something Bigger Than Self</div>
+      <div class="trait-desc">Find a cause, a mission, a team. Your suffering becomes meaningful when it serves something larger. Meaning dissolves pain.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">⏳</div>
+      <div class="trait-name">Meditate on Mortality</div>
+      <div class="trait-desc">Death gives everything proportion. Your obstacle becomes small against the backdrop of your finite life. Act with urgency. Fret with none.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🛡️</div>
+      <div class="trait-name">The Reserve Clause</div>
+      <div class="trait-desc">"I will do this — if nothing prevents me." Act with full effort AND full acceptance that the outcome may differ. Effort is in your control. Results are not.</div>
+    </div>
+  </div>
+
+  <!-- Obstacle → Opportunity Matrix -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">03.2</div>
+    <div>
+      <div class="section-title">The Obstacle → Opportunity Transform</div>
+      <div class="section-desc">What each type of adversity actually gives you</div>
+    </div>
+  </div>
+
+  <div class="obstacle-flow scroll-fade">
+    <div class="obs-row">
+      <div class="obs-label">Failure</div>
+      <div class="obs-content">A project, business, or goal collapses. Your plan was wrong. The market rejected it. You were not ready.</div>
+      <div class="obs-result">→ Precise data on what to do differently. No theory teaches what failure teaches.</div>
+    </div>
+    <div class="obs-row">
+      <div class="obs-label">Rejection</div>
+      <div class="obs-content">Denied the job, the deal, the relationship, the opportunity. The door is closed.</div>
+      <div class="obs-result">→ Redirection to a better fit. Often, the rejection was protecting you from the wrong path.</div>
+    </div>
+    <div class="obs-row">
+      <div class="obs-label">Illness</div>
+      <div class="obs-content">The body breaks down. Forced to stop. Everything you planned is on hold.</div>
+      <div class="obs-result">→ Forced stillness becomes clarity. Many people's best ideas arrive during illness-imposed rest.</div>
+    </div>
+    <div class="obs-row">
+      <div class="obs-label">Loss</div>
+      <div class="obs-content">A person, a position, a possession that mattered deeply is gone.</div>
+      <div class="obs-result">→ Stripped of the unnecessary, you discover what's essential. Grief clarifies values.</div>
+    </div>
+    <div class="obs-row">
+      <div class="obs-label">Injustice</div>
+      <div class="obs-content">You were wronged. It wasn't fair. The system failed you.</div>
+      <div class="obs-result">→ The fuel for extraordinary work. The greatest art, companies, and movements arise from injustice.</div>
+    </div>
+    <div class="obs-row">
+      <div class="obs-label">Constraints</div>
+      <div class="obs-content">No money, no time, no resources, no access, no permission.</div>
+      <div class="obs-result">→ Forced creativity. Constraints are the mother of invention. Abundance produces mediocrity.</div>
+    </div>
+  </div>
+</div>
+
+<!-- THE COMPLETE DECISION TREE -->
+<div class="section-divider">
+  <h2>The Complete Stoic Decision Tree</h2>
+  <p>Any obstacle, any time — walk it through this and you will always know what to do</p>
+</div>
+
+<div class="section">
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node stone" style="max-width:400px;text-align:center;">
+        <div class="node-tag">An Obstacle Appears</div>
+        <div class="node-title">Something Is Blocking Your Path</div>
+        <div class="node-body">External event, setback, failure, loss, injustice — real or perceived.</div>
+      </div>
+    </div>
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+
+    <!-- Step 1: Perception -->
+    <div class="flow-row">
+      <div class="node gold" style="max-width:500px;text-align:center;">
+        <div class="node-tag">Discipline 1 — Perception</div>
+        <div class="node-title">Stop. See it objectively.</div>
+        <div class="node-body">Remove emotion. Strip the story. What literally happened? What does this event offer — despite its difficulty? The obstacle is neutral. Your frame is not.</div>
+      </div>
+    </div>
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+
+    <!-- Control branch -->
+    <div class="flow-row">
+      <div class="node outline" style="max-width:340px;text-align:center;">
+        <div class="node-tag">The Stoic Filter</div>
+        <div class="node-title">Is any part of this within my control?</div>
+      </div>
+    </div>
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="branch" style="max-width:800px;">
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <span class="dtree-label yes">Yes — I can act</span>
+        <div class="node olive" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">Discipline 2 — Action</div>
+          <div class="node-title">Move. Iterate. Persist.</div>
+          <div class="node-body">Start immediately. Try the direct path. If blocked, adapt. Never wait for perfect conditions. Use the obstacle as leverage.</div>
+        </div>
+        <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+        <div class="node outline" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">During Action</div>
+          <div class="node-title">Did this attempt work?</div>
+        </div>
+        <div style="display:flex;gap:8px;width:100%;justify-content:center;">
+          <div class="node gold" style="flex:1;text-align:center;">
+            <div class="node-tag">Yes</div>
+            <div class="node-title">Advance</div>
+            <div class="node-body">Learn. Apply. Next obstacle.</div>
+          </div>
+          <div class="node stone" style="flex:1;text-align:center;">
+            <div class="node-tag">No</div>
+            <div class="node-title">Pivot. Try Again.</div>
+            <div class="node-body">Failure is data. Find a new angle.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="branch-divider"><div class="vs">↕</div></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <span class="dtree-label no">No — outside my control</span>
+        <div class="node stone" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">Discipline 3 — Will</div>
+          <div class="node-title">Accept. Endure. Extract Meaning.</div>
+          <div class="node-body">Amor Fati. Love what happened. Build the inner citadel. Find what cannot be taken. Serve something larger than yourself.</div>
+        </div>
+        <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+        <div class="node gold" style="width:100%;max-width:none;text-align:center;">
+          <div class="node-tag">The Result</div>
+          <div class="node-title">Strength Through Endurance</div>
+          <div class="node-body">What was meant to break you has strengthened you. The obstacle has now become part of who you are.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down gold"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node" style="max-width:500px;text-align:center;background:var(--stone);">
+        <div class="node-tag">The Stoic Truth</div>
+        <div class="node-title">The Obstacle Was the Way All Along</div>
+        <div class="node-body">Every path that seemed blocked was actually a direction. Every setback was a setup. Every "no" was a reroute. You are not stopped by obstacles — you are defined by how you use them.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 Core Truths -->
+  <div class="section-header" style="margin-top:80px;">
+    <div class="section-num">∞</div>
+    <div>
+      <div class="section-title">The 7 Stoic Laws</div>
+      <div class="section-desc">Internalize these and no obstacle can stop you</div>
+    </div>
+  </div>
+
+  <div class="traits-grid scroll-fade">
+    <div class="trait">
+      <div class="trait-icon">👁️</div>
+      <div class="trait-name">See Clearly</div>
+      <div class="trait-desc">The event and your story about the event are two different things. Learn to see just the event.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🎯</div>
+      <div class="trait-name">Act on What You Control</div>
+      <div class="trait-desc">Epictetus' dichotomy. Energy spent on the uncontrollable is energy stolen from the controllable.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🔄</div>
+      <div class="trait-name">Failure Is Feedback</div>
+      <div class="trait-desc">Every failed attempt narrows the solution space. You are not losing — you are learning faster than anyone who didn't try.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🌊</div>
+      <div class="trait-name">Be Like Water</div>
+      <div class="trait-desc">Don't force. Flow. Find the path of least resistance. The rock doesn't move — you route around it.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🔥</div>
+      <div class="trait-name">Amor Fati</div>
+      <div class="trait-desc">Love your fate. Even the worst chapters. Especially the worst chapters. They are your raw material.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🏰</div>
+      <div class="trait-name">Guard the Inner Citadel</div>
+      <div class="trait-desc">Your judgment, your values, your chosen response — these are yours forever. No one and nothing can take them.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">💀</div>
+      <div class="trait-name">Remember You Will Die</div>
+      <div class="trait-desc">Memento Mori. Death as teacher, not threat. Everything is proportional to the finite time you have.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <h3>"The impediment to action advances action."</h3>
+  <p style="margin-top:8px;">— Marcus Aurelius · Meditations · Visual Study by ktx —</p>
+  <p style="margin-top:24px; font-size:0.6rem;">What obstacle are you facing right now that might actually be pointing you somewhere better?</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.scroll-fade').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

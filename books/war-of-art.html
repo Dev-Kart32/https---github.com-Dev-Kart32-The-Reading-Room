@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The War of Art — Visual Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8d8;
+    --rust: #c0392b;
+    --gold: #b8860b;
+    --steel: #4a5568;
+    --mist: #e8e3d3;
+    --highlight: #e8d5a3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 20px;
+    position: relative;
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 6px;
+    background: repeating-linear-gradient(90deg, var(--rust) 0, var(--rust) 20px, transparent 20px, transparent 30px);
+  }
+
+  .book-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 24px;
+    border: 1px solid var(--steel);
+    display: inline-block;
+    padding: 6px 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 span {
+    color: var(--rust);
+    font-style: italic;
+  }
+
+  .hero-sub {
+    font-family: 'Libre Baskerville', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--steel);
+    margin: 24px 0 40px;
+    max-width: 600px;
+  }
+
+  .author {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--steel);
+    text-transform: uppercase;
+  }
+
+  .big-quote {
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 20rem;
+    font-weight: 900;
+    color: var(--mist);
+    top: -20px;
+    left: -20px;
+    line-height: 1;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero > * { position: relative; z-index: 1; }
+
+  /* SECTIONS */
+  .section {
+    padding: 80px 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 60px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .section-num {
+    font-size: 4rem;
+    font-weight: 500;
+    color: var(--rust);
+    font-family: 'DM Mono', monospace;
+    line-height: 1;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .section-desc {
+    font-size: 0.8rem;
+    color: var(--steel);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* FLOWCHART */
+  .flowchart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+
+  .flow-row {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* NODES */
+  .node {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 20px 24px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    min-width: 200px;
+    max-width: 280px;
+    border: 2px solid var(--ink);
+  }
+
+  .node:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 5px 5px 0 var(--rust);
+  }
+
+  .node.danger {
+    background: var(--rust);
+    border-color: var(--rust);
+  }
+
+  .node.highlight {
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+  }
+
+  .node.highlight:hover {
+    box-shadow: 5px 5px 0 var(--gold);
+  }
+
+  .node.gold {
+    background: var(--gold);
+    color: var(--paper);
+    border-color: var(--gold);
+  }
+
+  .node.outline {
+    background: transparent;
+    color: var(--ink);
+    border: 2px dashed var(--steel);
+  }
+
+  .node-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .node-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .node-body {
+    font-size: 0.72rem;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+
+  /* ARROWS */
+  .arrow-down {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 4px 0;
+    color: var(--steel);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    z-index: 1;
+  }
+
+  .arrow-down .shaft {
+    width: 2px;
+    height: 30px;
+    background: var(--steel);
+  }
+
+  .arrow-down .head {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 10px solid var(--steel);
+  }
+
+  .arrow-down.rust .shaft { background: var(--rust); }
+  .arrow-down.rust .head { border-top-color: var(--rust); }
+  .arrow-down.rust { color: var(--rust); }
+
+  .arrow-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    margin: 4px 0;
+  }
+
+  /* VERSUS / BRANCH */
+  .branch {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+    width: 100%;
+    max-width: 700px;
+  }
+
+  .branch-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+
+  .vs {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: var(--steel);
+    font-weight: 400;
+  }
+
+  /* RESISTANCE TRAITS GRID */
+  .traits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 2px;
+    margin: 0;
+    border: 2px solid var(--ink);
+  }
+
+  .trait {
+    background: var(--cream);
+    padding: 16px;
+    border-right: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    transition: background 0.2s;
+  }
+
+  .trait:hover { background: var(--highlight); }
+
+  .trait-icon { font-size: 1.4rem; margin-bottom: 6px; }
+  .trait-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .trait-desc { font-size: 0.68rem; color: var(--steel); line-height: 1.5; }
+
+  /* QUOTE CALLOUT */
+  .callout {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 32px 40px;
+    margin: 40px 0;
+    position: relative;
+    border-left: 8px solid var(--rust);
+  }
+
+  .callout-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    line-height: 1.6;
+  }
+
+  .callout-attr {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.5);
+    margin-top: 16px;
+    text-transform: uppercase;
+  }
+
+  /* TIMELINE / SEQUENCE */
+  .sequence {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-left: 3px solid var(--ink);
+    margin-left: 20px;
+    padding-left: 0;
+  }
+
+  .seq-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 0 20px 30px;
+    position: relative;
+    border-bottom: 1px solid var(--mist);
+    cursor: default;
+    transition: background 0.15s;
+  }
+
+  .seq-item:hover { background: var(--highlight); margin-left: -3px; padding-left: 33px; }
+
+  .seq-dot {
+    position: absolute;
+    left: -10px;
+    top: 24px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 3px solid var(--paper);
+    box-shadow: 0 0 0 2px var(--ink);
+    flex-shrink: 0;
+  }
+
+  .seq-dot.rust { background: var(--rust); box-shadow: 0 0 0 2px var(--rust); }
+  .seq-dot.gold { background: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+
+  .seq-num {
+    font-size: 0.6rem;
+    color: var(--steel);
+    min-width: 24px;
+    padding-top: 3px;
+  }
+
+  .seq-content {}
+  .seq-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .seq-body { font-size: 0.72rem; color: var(--steel); line-height: 1.6; }
+
+  /* MUSE DIAGRAM */
+  .muse-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 40px 20px;
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    margin: 20px 0;
+  }
+
+  .muse-center {
+    background: var(--gold);
+    color: white;
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    border: 4px solid var(--ink);
+    flex-shrink: 0;
+  }
+
+  .muse-spokes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    max-width: 700px;
+  }
+
+  .spoke {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 12px 16px;
+    min-width: 150px;
+    text-align: center;
+  }
+
+  .spoke-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .spoke-body { font-size: 0.67rem; color: var(--steel); line-height: 1.5; }
+
+  /* BIG COMPARISON TABLE */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid var(--ink);
+  }
+
+  .compare-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 14px 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: left;
+    border-right: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .compare-table td {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--mist);
+    border-right: 1px solid var(--mist);
+    font-size: 0.73rem;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .compare-table tr:hover td { background: var(--highlight); }
+
+  .compare-table .row-label {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--rust);
+    white-space: nowrap;
+  }
+
+  /* MASTER FLOW */
+  .master-flow {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    flex-wrap: wrap;
+    border: 2px solid var(--ink);
+  }
+
+  .mf-step {
+    flex: 1;
+    min-width: 140px;
+    padding: 24px 16px;
+    border-right: 2px solid var(--ink);
+    position: relative;
+    background: var(--paper);
+    transition: background 0.2s;
+  }
+
+  .mf-step:hover { background: var(--highlight); }
+  .mf-step:last-child { border-right: none; }
+
+  .mf-step::after {
+    content: '→';
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    color: var(--steel);
+    z-index: 2;
+    background: var(--paper);
+    padding: 2px 0;
+  }
+
+  .mf-step:last-child::after { display: none; }
+
+  .mf-num {
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--mist);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .mf-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .mf-body { font-size: 0.67rem; color: var(--steel); line-height: 1.5; }
+
+  /* SEPARATOR */
+  .sep {
+    border: none;
+    border-top: 1px solid var(--mist);
+    margin: 60px 0;
+  }
+
+  .section-divider {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 3px solid var(--ink);
+    border-bottom: 3px solid var(--ink);
+    background: var(--cream);
+    margin: 40px 0;
+  }
+
+  .section-divider h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 900;
+  }
+
+  .section-divider p {
+    font-size: 0.75rem;
+    color: var(--steel);
+    letter-spacing: 0.15em;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* TAG PILLS */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border: 1px solid var(--ink);
+    background: transparent;
+  }
+  .tag.rust { border-color: var(--rust); color: var(--rust); }
+  .tag.gold { border-color: var(--gold); color: var(--gold); }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 20px;
+    text-align: center;
+    border-top: 3px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  footer h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+
+  footer p { font-size: 0.7rem; color: rgba(255,255,255,0.5); letter-spacing: 0.1em; }
+
+  /* ANIM */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section { animation: fadeUp 0.6s ease both; }
+
+  .scroll-fade {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .scroll-fade.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Resistance alert bar */
+  .alert-bar {
+    background: var(--rust);
+    color: white;
+    padding: 10px 20px;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-align: center;
+    text-transform: uppercase;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+<div class="alert-bar">⚠ Resistance Is Real — And It Is Killing Your Potential ⚠</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="big-quote">"</div>
+  <div class="book-label">Visual Study Guide · Steven Pressfield</div>
+  <h1>The War<br>of <span>Art</span></h1>
+  <p class="hero-sub">Break Through the Blocks and Win Your Inner Creative Battles</p>
+  <div class="author">— Steven Pressfield · 2002 —</div>
+</section>
+
+<!-- MASTER FLOW -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">00</div>
+    <div>
+      <div class="section-title">The Book at a Glance</div>
+      <div class="section-desc">Three books in one — the complete journey from paralysis to creation</div>
+    </div>
+  </div>
+
+  <div class="master-flow scroll-fade">
+    <div class="mf-step">
+      <div class="mf-num">01</div>
+      <div class="mf-title">Book I<br>Resistance</div>
+      <div class="mf-body">Name the enemy. Understand its nature. Stop pretending it doesn't exist.</div>
+    </div>
+    <div class="mf-step">
+      <div class="mf-num">02</div>
+      <div class="mf-title">Book II<br>Turning Pro</div>
+      <div class="mf-body">The antidote to Resistance. What separates amateurs from professionals.</div>
+    </div>
+    <div class="mf-step">
+      <div class="mf-num">03</div>
+      <div class="mf-title">Book III<br>The Muse</div>
+      <div class="mf-body">Where creative work really comes from. The Higher Realm. Invisible allies.</div>
+    </div>
+    <div class="mf-step">
+      <div class="mf-num">→</div>
+      <div class="mf-title">The Result:<br>Creative Life</div>
+      <div class="mf-body">A life lived in service of your true calling, every day, without exception.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== BOOK I ====== -->
+<div class="section-divider">
+  <h2>Book I — Resistance</h2>
+  <p>Defining the enemy · What it is · Where it comes from · Why it always lies</p>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div>
+      <div class="section-title">What Is Resistance?</div>
+      <div class="section-desc">The invisible force that blocks all creative work</div>
+    </div>
+  </div>
+
+  <!-- Core definition flowchart -->
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node danger">
+        <div class="node-tag">The Core Truth</div>
+        <div class="node-title">Resistance Exists</div>
+        <div class="node-body">Any time you try to move from a lower to a higher level — create, heal, evolve — a force arises to stop you.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down rust"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node outline">
+        <div class="node-tag">Property 1</div>
+        <div class="node-title">It Is Internal</div>
+        <div class="node-body">Not your boss, your kids, or your lack of time. It lives inside YOU.</div>
+      </div>
+      <div class="node outline">
+        <div class="node-tag">Property 2</div>
+        <div class="node-title">It Is Universal</div>
+        <div class="node-body">Every writer, artist, entrepreneur feels the same force. You are not special — and that's comforting.</div>
+      </div>
+      <div class="node outline">
+        <div class="node-tag">Property 3</div>
+        <div class="node-title">It Is Impersonal</div>
+        <div class="node-body">Resistance doesn't hate you. It's like gravity. It's just doing its job.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node">
+        <div class="node-tag">The Rule</div>
+        <div class="node-title">The Strength of Resistance = The Importance of the Work</div>
+        <div class="node-body">The more important the dream, the more Resistance you'll feel. Fear is a compass — it points toward what matters most.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout scroll-fade">
+    <div class="callout-text">"The more important a call or action is to our soul's evolution, the more Resistance we will feel toward pursuing it."</div>
+    <div class="callout-attr">— Steven Pressfield, The War of Art</div>
+  </div>
+
+  <!-- Traits Grid -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">01.1</div>
+    <div>
+      <div class="section-title">Resistance's 9 Faces</div>
+      <div class="section-desc">The many disguises it wears</div>
+    </div>
+  </div>
+
+  <div class="traits-grid scroll-fade">
+    <div class="trait">
+      <div class="trait-icon">😴</div>
+      <div class="trait-name">Procrastination</div>
+      <div class="trait-desc">The most common. "I'll start tomorrow." It never becomes today.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🎭</div>
+      <div class="trait-name">Drama & Trouble</div>
+      <div class="trait-desc">Creating chaos in your life to avoid the blank page. A crisis is always more "urgent."</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🥤</div>
+      <div class="trait-name">Self-Medication</div>
+      <div class="trait-desc">Food, alcohol, Netflix, Instagram. Numbing the pain that comes from not doing your work.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🤒</div>
+      <div class="trait-name">Illness</div>
+      <div class="trait-desc">Psychosomatic symptoms. The body manifests what the mind fears.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">💍</div>
+      <div class="trait-name">Sex & Relationships</div>
+      <div class="trait-desc">An affair is the perfect Resistance. Consuming, urgent, impossible to ignore.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🎓</div>
+      <div class="trait-name">Rationalization</div>
+      <div class="trait-desc">"I need one more course first." Intellectualizing to avoid doing.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🙋</div>
+      <div class="trait-name">Victimhood</div>
+      <div class="trait-desc">Blaming others. If it's their fault, you're off the hook.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🙏</div>
+      <div class="trait-name">Unhealthy Support Seeking</div>
+      <div class="trait-desc">Sharing unborn work for validation. Kills the work before it's born.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🏷️</div>
+      <div class="trait-name">Fundamentalism</div>
+      <div class="trait-desc">Rigid beliefs used to avoid the terrifying freedom of the creative act.</div>
+    </div>
+  </div>
+
+  <!-- Resistance's Lies -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">01.2</div>
+    <div>
+      <div class="section-title">How Resistance Kills You</div>
+      <div class="section-desc">It always lies. It always exaggerates. It is always wrong.</div>
+    </div>
+  </div>
+
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node danger">
+        <div class="node-tag">Resistance's Voice</div>
+        <div class="node-title">"This is too hard. You're not ready. Who are you to do this?"</div>
+        <div class="node-body">Every fear, doubt, and excuse is Resistance speaking. It is the enemy of our nature.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down rust"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node outline">
+        <div class="node-tag">What it causes</div>
+        <div class="node-title">Unlived Lives</div>
+        <div class="node-body">The deathbed regret. The book never written. The company never started. The call never made.</div>
+      </div>
+      <div class="node outline">
+        <div class="node-tag">The irony</div>
+        <div class="node-title">Fear Proves Importance</div>
+        <div class="node-body">The more terrifying something is, the more certain you are that you MUST do it.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== BOOK II ====== -->
+<div class="section-divider">
+  <h2>Book II — Turning Pro</h2>
+  <p>The antidote to Resistance · Amateur vs Professional · How to show up every day</p>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div>
+      <div class="section-title">The Professional Mindset</div>
+      <div class="section-desc">The solution is not willpower. It's identity.</div>
+    </div>
+  </div>
+
+  <div class="callout scroll-fade">
+    <div class="callout-text">"The professional does not wait for inspiration. He acts in the anticipation of its arrival."</div>
+    <div class="callout-attr">— Steven Pressfield</div>
+  </div>
+
+  <!-- Amateur vs Pro -->
+  <div class="section-header" style="margin-top:40px;">
+    <div class="section-num">02.1</div>
+    <div>
+      <div class="section-title">Amateur vs. Professional</div>
+      <div class="section-desc">Two different identities, two different lives</div>
+    </div>
+  </div>
+
+  <table class="compare-table scroll-fade">
+    <thead>
+      <tr>
+        <th>Dimension</th>
+        <th>🎭 The Amateur</th>
+        <th>⚔️ The Professional</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="row-label">Shows up when...</td>
+        <td>...inspired, motivated, in the mood</td>
+        <td>...it's Tuesday. Schedule says so.</td>
+      </tr>
+      <tr>
+        <td class="row-label">Relationship to fear</td>
+        <td>Paralyzed by it. Lets it decide.</td>
+        <td>Feels it. Acts anyway. Every. Day.</td>
+      </tr>
+      <tr>
+        <td class="row-label">Defines self as...</td>
+        <td>"I want to be a writer someday."</td>
+        <td>"I am a writer. I write."</td>
+      </tr>
+      <tr>
+        <td class="row-label">Handles criticism</td>
+        <td>Personal. Devastating. Stops work.</td>
+        <td>Seeks it. Separates feedback from self.</td>
+      </tr>
+      <tr>
+        <td class="row-label">Depends on...</td>
+        <td>External validation, mood, luck</td>
+        <td>Only the work. Shows up regardless.</td>
+      </tr>
+      <tr>
+        <td class="row-label">View of failure</td>
+        <td>Proof they're not good enough</td>
+        <td>Data. Part of the process. Expected.</td>
+      </tr>
+      <tr>
+        <td class="row-label">Relationship to money</td>
+        <td>Conflicted. "Selling out" fear.</td>
+        <td>Gets paid. Work is real work.</td>
+      </tr>
+      <tr>
+        <td class="row-label">Patience</td>
+        <td>Wants mastery without the hours</td>
+        <td>Accepts the long haul. Masters craft.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Turning Pro Sequence -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">02.2</div>
+    <div>
+      <div class="section-title">How to Turn Pro</div>
+      <div class="section-desc">The mental shift — a sequence of commitments</div>
+    </div>
+  </div>
+
+  <div class="sequence scroll-fade">
+    <div class="seq-item">
+      <div class="seq-dot rust"></div>
+      <div class="seq-num">01</div>
+      <div class="seq-content">
+        <div class="seq-title">Acknowledge What You Are</div>
+        <div class="seq-body">You are a writer. A painter. An entrepreneur. Not "trying to be" — you ARE. The act of writing one word makes you a writer. Identity precedes output.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot rust"></div>
+      <div class="seq-num">02</div>
+      <div class="seq-content">
+        <div class="seq-title">Commit to the Schedule, Not the Feeling</div>
+        <div class="seq-body">A lawyer shows up to court whether they feel like it or not. A plumber fixes pipes on off days. You write on days you don't feel like writing. Non-negotiable.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot rust"></div>
+      <div class="seq-num">03</div>
+      <div class="seq-content">
+        <div class="seq-title">Accept the Drudgery</div>
+        <div class="seq-body">Not every session will be magical. Most will feel like grinding. Professionals grind. That's the job. Magic is the reward, not the prerequisite.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot rust"></div>
+      <div class="seq-num">04</div>
+      <div class="seq-content">
+        <div class="seq-title">Master the Act of Starting</div>
+        <div class="seq-body">Resistance is strongest before you start. Once you begin, the momentum carries you. The only battle is the first sentence, the first line of code, the first brush stroke.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot rust"></div>
+      <div class="seq-num">05</div>
+      <div class="seq-content">
+        <div class="seq-title">Demystify the Work</div>
+        <div class="seq-body">Strip away the romance. It's craft. It's work. The mysticism comes later — after you've done the work. First: sit down, open laptop, type.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">06</div>
+      <div class="seq-content">
+        <div class="seq-title">Do Not Over-Identify With Your Work</div>
+        <div class="seq-body">A professional separates themselves from their output. The work can fail. You don't fail. You adjust, return tomorrow, do better. Self stays intact.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- What Turning Pro Changes -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">02.3</div>
+    <div>
+      <div class="section-title">What Turning Pro Actually Changes</div>
+      <div class="section-desc">The cascading transformation</div>
+    </div>
+  </div>
+
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node gold">
+        <div class="node-tag">The Decision</div>
+        <div class="node-title">Commit to Your Calling</div>
+        <div class="node-body">"I will do this work. Today. Every day. As my primary act of living."</div>
+      </div>
+    </div>
+
+    <div class="arrow-down rust"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node highlight">
+        <div class="node-tag">Change 1</div>
+        <div class="node-title">Resistance Weakens</div>
+        <div class="node-body">It doesn't disappear. But when you stop negotiating with it, it loses power.</div>
+      </div>
+      <div class="node highlight">
+        <div class="node-tag">Change 2</div>
+        <div class="node-title">Fear Becomes Fuel</div>
+        <div class="node-body">You stop running from fear and start using it as a compass to what matters.</div>
+      </div>
+      <div class="node highlight">
+        <div class="node-tag">Change 3</div>
+        <div class="node-title">Identity Solidifies</div>
+        <div class="node-body">You stop asking permission to be what you already are. The impostor syndrome fades.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node">
+        <div class="node-tag">The Payoff</div>
+        <div class="node-title">The Muse Shows Up</div>
+        <div class="node-body">When you prove you're serious — through action, not intention — the universe conspires to help you. This is Book III.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== BOOK III ====== -->
+<div class="section-divider">
+  <h2>Book III — The Higher Realm</h2>
+  <p>Inspiration · The Muse · The Hierarchical & the Territorial · Why we really create</p>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div>
+      <div class="section-title">The Muse & Creative Hierarchy</div>
+      <div class="section-desc">Where creative work actually comes from</div>
+    </div>
+  </div>
+
+  <div class="callout scroll-fade">
+    <div class="callout-text">"When we sit down each day and do our work, power concentrates around us. The Muse takes note of our dedication. She approves. We have earned favor in her sight."</div>
+    <div class="callout-attr">— Steven Pressfield</div>
+  </div>
+
+  <!-- The Muse Diagram -->
+  <div class="muse-diagram scroll-fade">
+    <div class="book-label" style="margin:0 0 16px;">The Creative Ecosystem</div>
+    <div class="muse-center">✦<br>The<br>Muse</div>
+    <div class="muse-spokes">
+      <div class="spoke">
+        <div class="spoke-title">Discipline</div>
+        <div class="spoke-body">Showing up daily signals seriousness. The Muse rewards consistency.</div>
+      </div>
+      <div class="spoke">
+        <div class="spoke-title">Humility</div>
+        <div class="spoke-body">You are a vessel, not the source. The work comes through you, not from you.</div>
+      </div>
+      <div class="spoke">
+        <div class="spoke-title">Territory</div>
+        <div class="spoke-body">Your creative space. Defined not by audience, but by the work itself.</div>
+      </div>
+      <div class="spoke">
+        <div class="spoke-title">Sphere</div>
+        <div class="spoke-body">Ideas exist in a higher plane. Your job: be available enough to receive them.</div>
+      </div>
+      <div class="spoke">
+        <div class="spoke-title">Service</div>
+        <div class="spoke-body">You don't own the work. You're its servant. The work wants to be born.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hierarchical vs Territorial -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">03.1</div>
+    <div>
+      <div class="section-title">Hierarchical vs Territorial Orientation</div>
+      <div class="section-desc">The two ways to relate to your work — one kills it, one liberates it</div>
+    </div>
+  </div>
+
+  <div class="flowchart scroll-fade">
+    <div class="branch">
+      <div class="node danger">
+        <div class="node-tag">The Wrong Way</div>
+        <div class="node-title">Hierarchical Orientation</div>
+        <div class="node-body">You create to impress others. You measure success by external rank — fame, money, likes, approval. You need validation to continue. This is Resistance in disguise.</div>
+        <div style="margin-top:12px;"><span class="tag rust">Fragile</span> <span class="tag rust">External</span></div>
+      </div>
+
+      <div class="branch-divider"><div class="vs">vs</div></div>
+
+      <div class="node gold">
+        <div class="node-tag">The Right Way</div>
+        <div class="node-title">Territorial Orientation</div>
+        <div class="node-body">Your territory is the work itself. You write because writing IS your reward. The process is the point. External reception is irrelevant to whether you show up.</div>
+        <div style="margin-top:12px;"><span class="tag gold">Unbreakable</span> <span class="tag gold">Internal</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Territory Test -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">03.2</div>
+    <div>
+      <div class="section-title">The Territory Test</div>
+      <div class="section-desc">Ask this to know if you're on the right path</div>
+    </div>
+  </div>
+
+  <div class="flowchart scroll-fade">
+    <div class="flow-row">
+      <div class="node">
+        <div class="node-tag">The Question</div>
+        <div class="node-title">"If I were the last person on earth, would I still do this work?"</div>
+        <div class="node-body">No audience. No approval. No money. No fame. Just you and the work.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node gold">
+        <div class="node-tag">Yes →</div>
+        <div class="node-title">This is your Territory</div>
+        <div class="node-body">You have found your real work. Do it. The Muse will notice. The rest will follow.</div>
+      </div>
+      <div class="node danger">
+        <div class="node-tag">No →</div>
+        <div class="node-title">This is Hierarchy</div>
+        <div class="node-body">You're working for an audience, not for the work. Reassess. Find what you'd do alone.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Creative Act as Sacred -->
+  <div class="section-header" style="margin-top:60px;">
+    <div class="section-num">03.3</div>
+    <div>
+      <div class="section-title">The Creative Act as a Sacred Duty</div>
+      <div class="section-desc">Pressfield's final argument — why this is not optional</div>
+    </div>
+  </div>
+
+  <div class="sequence scroll-fade">
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">A</div>
+      <div class="seq-content">
+        <div class="seq-title">You Have a Unique Self</div>
+        <div class="seq-body">Pressfield invokes the idea of angels and daimons — each person has a unique soul with a unique calling. This is your genius in the ancient Roman sense.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">B</div>
+      <div class="seq-content">
+        <div class="seq-title">Suppressing It Is a Sin</div>
+        <div class="seq-body">Not doing your work is a betrayal of your essential nature. It breeds misery, addiction, illness, and the slow death of your spirit. The stakes are existential.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">C</div>
+      <div class="seq-content">
+        <div class="seq-title">The Work Wants to Be Born</div>
+        <div class="seq-body">The idea, the novel, the startup — these things exist in potential and they want to manifest through you. You're not doing the world a favor. You're fulfilling a contract.</div>
+      </div>
+    </div>
+    <div class="seq-item">
+      <div class="seq-dot gold"></div>
+      <div class="seq-num">D</div>
+      <div class="seq-content">
+        <div class="seq-title">Start Before You're Ready</div>
+        <div class="seq-body">You will never feel ready. The Muse does not pre-qualify you. She responds to action. Begin the work and she will arrive mid-sentence.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPLETE MENTAL MODEL -->
+<div class="section-divider">
+  <h2>The Complete Mental Model</h2>
+  <p>Everything in one diagram</p>
+</div>
+
+<div class="section">
+  <div class="flowchart scroll-fade">
+
+    <!-- Top: The Two Paths -->
+    <div class="flow-row">
+      <div class="node" style="max-width:400px; text-align:center;">
+        <div class="node-tag">Every Morning, You Face a Choice</div>
+        <div class="node-title">Do Your Work or Don't</div>
+        <div class="node-body">This is the only decision that matters.</div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="branch" style="max-width:800px;">
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <div class="node danger" style="width:100%;max-width:none;">
+          <div class="node-tag">Path A</div>
+          <div class="node-title">Listen to Resistance</div>
+          <div class="node-body">Procrastinate. Distract. Rationalize. "I'll start tomorrow." Resistance wins today.</div>
+        </div>
+        <div class="arrow-down rust"><div class="shaft"></div><div class="head"></div></div>
+        <div class="node danger" style="width:100%;max-width:none;">
+          <div class="node-tag">Result</div>
+          <div class="node-title">The Unlived Life</div>
+          <div class="node-body">Years pass. The book isn't written. The business isn't built. You die having never become who you were.</div>
+        </div>
+      </div>
+
+      <div class="branch-divider"><div class="vs">↔</div></div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <div class="node gold" style="width:100%;max-width:none;">
+          <div class="node-tag">Path B</div>
+          <div class="node-title">Turn Pro. Sit Down. Begin.</div>
+          <div class="node-body">Name Resistance. Acknowledge the fear. Start anyway. Show up like a professional.</div>
+        </div>
+        <div class="arrow-down rust"><div class="shaft"></div><div class="head"></div></div>
+        <div class="node gold" style="width:100%;max-width:none;">
+          <div class="node-tag">Result</div>
+          <div class="node-title">The Muse Arrives</div>
+          <div class="node-body">The work comes. Not because you waited for inspiration — but because you showed up and gave it a place to land.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down"><div class="shaft"></div><div class="head"></div></div>
+
+    <div class="flow-row">
+      <div class="node" style="max-width:400px;text-align:center;background:var(--ink);">
+        <div class="node-tag">The Reward</div>
+        <div class="node-title">A Life Spent in Your Territory</div>
+        <div class="node-body">Doing work that only you can do. Every day. Not perfect. Not without fear. But real. And yours.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Takeaways -->
+  <div class="section-header" style="margin-top:80px;">
+    <div class="section-num">∞</div>
+    <div>
+      <div class="section-title">The 7 Core Truths</div>
+      <div class="section-desc">Internalize these and the book becomes unnecessary</div>
+    </div>
+  </div>
+
+  <div class="traits-grid scroll-fade">
+    <div class="trait">
+      <div class="trait-icon">⚔️</div>
+      <div class="trait-name">Resistance is Real</div>
+      <div class="trait-desc">It is not laziness. Not bad luck. It is a force with a specific agenda: to prevent your evolution.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🧭</div>
+      <div class="trait-name">Fear = Compass</div>
+      <div class="trait-desc">The thing you're most afraid to do is often the most important thing you could possibly do.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">⏰</div>
+      <div class="trait-name">Schedule Over Mood</div>
+      <div class="trait-desc">Professionals don't wait to feel inspired. They show up and inspiration finds them working.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🪞</div>
+      <div class="trait-name">Identity First</div>
+      <div class="trait-desc">"I am a writer" must precede the act of writing. Identity transformation is the real work.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🌍</div>
+      <div class="trait-name">Territorial Beats Hierarchical</div>
+      <div class="trait-desc">Work for the work, not for approval. The process is the point. The audience is secondary.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🪄</div>
+      <div class="trait-name">You Are a Vessel</div>
+      <div class="trait-desc">The idea is bigger than you. Humble yourself. Your job is to show up, not to be brilliant.</div>
+    </div>
+    <div class="trait">
+      <div class="trait-icon">🔥</div>
+      <div class="trait-name">Start Before Ready</div>
+      <div class="trait-desc">Readiness is a myth Resistance invented. The only way to begin is to begin. Right now.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <h3>"Don't think. Act."</h3>
+  <p style="margin-top:8px;">— The War of Art by Steven Pressfield · Visual Study by ktx —</p>
+  <p style="margin-top:24px; font-size:0.6rem;">Resistance is reading this footer right now. Time to get back to work.</p>
+</footer>
+
+<script>
+  // Intersection Observer for scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.scroll-fade').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

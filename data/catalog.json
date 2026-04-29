@@ -1,0 +1,115 @@
+{
+  "books": [
+    {
+       "id": "war-of-art",
+      "title": "The War of Art",
+      "author": "Steven Pressfield",
+      "year": 2002,
+      "category": "creativity",
+      "tags": ["resistance", "creativity", "mindset", "discipline"],
+      "description": "Break through the blocks and win your inner creative battles. Name Resistance. Turn Pro. Let the Muse arrive.",
+      "accent": "#c0392b",
+      "file": "books/war-of-art.html"
+    },
+    {
+      "id": "obstacle-is-the-way",
+      "title": "The Obstacle Is the Way",
+      "author": "Ryan Holiday",
+      "year": 2014,
+      "category": "stoicism",
+      "tags": ["stoicism", "mindset", "resilience", "marcus aurelius", "philosophy"],
+      "description": "Perception. Action. Will. The three Stoic disciplines that transform every obstacle into the path forward.",
+      "accent": "#b8860b",
+      "file": "books/obstacle-is-the-way.html"
+    },
+    {
+      "id": "clean-code",
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "year": 2008,
+      "category": "software",
+      "tags": ["coding", "software", "refactoring", "functions", "naming", "craft"],
+      "description": "A handbook of agile software craftsmanship. Rules, heuristics, and principles for writing code that humans can read.",
+      "accent": "#2c7a4b",
+      "file": "books/clean-code.html"
+    },
+    {
+      "id": "atomic-habits",
+      "title": "Atomic Habits",
+      "author": "James Clear",
+      "year": 2018,
+      "category": "behavior",
+      "tags": ["habits", "behaviour", "systems", "identity", "self-improvement", "routine"],
+      "description": "An easy, proven way to build good habits and break bad ones by mastering small changes that compound over time.",
+      "accent": "#27ae60",
+      "file": "books/atomic-habits.html"
+    },
+    {
+      "id": "deep-work",
+      "title": "Deep Work",
+      "author": "Cal Newport",
+      "year": 2016,
+      "category": "productivity",
+      "tags": ["focus", "productivity", "attention", "concentration", "distraction", "craft"],
+      "description": "Rules for focused success in a distracted world. Learn how to work deeply, embrace boredom, and drain the shallows.",
+      "accent": "#2980b9",
+      "file": "books/deep-work.html"
+    },
+    {
+      "id": "ikigai",
+      "title": "Ikigai",
+      "author": "Héctor García & Francesc Miralles",
+      "year": 2016,
+      "category": "purpose",
+      "tags": ["ikigai", "purpose", "flow", "longevity", "wellness", "mindfulness"],
+      "description": "The Japanese secret to a long and happy life, exploring purpose, flow, and the daily practices of Okinawa's centenarians.",
+      "accent": "#e8604c",
+      "file": "books/ikigai.html"
+    },
+    {
+      "id": "pragmatic-programmer",
+      "title": "The Pragmatic Programmer",
+      "author": "Andrew Hunt & David Thomas",
+      "year": 1999,
+      "category": "software",
+      "tags": ["software", "craft", "pragmatism", "tools", "testing", "design"],
+      "description": "From journeyman to master: practical programming principles, DRY thinking, and software craftsmanship for every developer.",
+      "accent": "#e67e22",
+      "file": "books/pragmatic-programmer.html"
+    },
+    {
+      "id": "so-good",
+      "title": "So Good They Can't Ignore You",
+      "author": "Cal Newport",
+      "year": 2012,
+      "category": "career",
+      "tags": ["career", "craftsmanship", "passion", "career capital", "control", "mission"],
+      "description": "Why skills trump passion in the quest for work you love, and how to build career capital that gives you freedom and meaning.",
+      "accent": "#8e44ad",
+      "file": "books/so-good.html"
+    },
+    {
+      "id": "zero-to-one",
+      "title": "Zero to One",
+      "author": "Peter Thiel with Blake Masters",
+      "year": 2014,
+      "category": "business",
+      "tags": ["startups", "monopoly", "innovation", "venture", "strategy", "technology"],
+      "description": "Notes on startups and how to build the future, with a focus on monopoly, secrets, and the power law.",
+      "accent": "#c0392b",
+      "file": "books/zero-to-one.html"
+    }
+  ],
+  "categories": [
+    { "id": "all",          "label": "All" },
+    { "id": "behavior",     "label": "Behaviour" },
+    { "id": "business",     "label": "Business" },
+    { "id": "career",       "label": "Career" },
+    { "id": "creativity",   "label": "Creativity" },
+    { "id": "mindset",      "label": "Mindset" },
+    { "id": "productivity", "label": "Productivity" },
+    { "id": "purpose",      "label": "Purpose" },
+    { "id": "software",     "label": "Software" },
+    { "id": "stoicism",     "label": "Stoicism" }
+  ]
+}

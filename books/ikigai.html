@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ikigai — Visual Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0d0d0d;--paper:#f5f0e8;--cream:#ede8d8;--mist:#e8e3d3;--steel:#4a5568;--highlight:#e8d5a3;--a1:#7d2027;--a2:#e8604c;--a2lt:#f0a899;--sand:#f2e8d9;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:'DM Mono',monospace;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.45;}
+  .nav-back{background:var(--ink);padding:0 32px;display:flex;align-items:center;height:48px;border-bottom:2px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:100;}
+  .nav-back a{color:rgba(255,255,255,.5);text-decoration:none;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;transition:color .15s;}
+  .nav-back a:hover{color:var(--a2lt);}
+  .nav-back .sep{color:rgba(255,255,255,.15);margin:0 10px;}
+  .nav-title{font-family:'Playfair Display',serif;font-size:.8rem;color:rgba(255,255,255,.7);font-style:italic;margin-left:auto;}
+  .alert-bar{background:var(--a1);color:#fff;padding:10px 20px;font-size:.65rem;letter-spacing:.25em;text-align:center;text-transform:uppercase;}
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:60px 20px;position:relative;border-bottom:3px solid var(--ink);background:var(--sand);color:var(--ink);overflow:hidden;}
+  .hero::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:6px;background:repeating-linear-gradient(90deg,var(--a2) 0,var(--a2) 20px,transparent 20px,transparent 28px);}
+  .hero>*{position:relative;z-index:1;}
+  .book-label{font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--steel);margin-bottom:24px;border:1px solid var(--steel);display:inline-block;padding:6px 16px;}
+  .hero h1{font-family:'Playfair Display',serif;font-size:clamp(4rem,14vw,11rem);font-weight:900;line-height:.85;letter-spacing:-.02em;margin-bottom:12px;color:var(--a1);}
+  .hero h1 .ac{color:var(--a2);font-style:italic;}
+  .hero-sub{font-family:'Libre Baskerville',serif;font-style:italic;font-size:clamp(1rem,2.5vw,1.35rem);color:var(--steel);margin:20px 0 12px;max-width:600px;}
+  .hero-tagline{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:36px;color:var(--a2);}
+  .author{font-size:.68rem;letter-spacing:.3em;color:var(--steel);text-transform:uppercase;}
+  .section{padding:80px 20px;max-width:1100px;margin:0 auto;}
+  .section-header{display:flex;align-items:baseline;gap:20px;margin-bottom:60px;padding-bottom:20px;border-bottom:2px solid var(--ink);}
+  .section-num{font-size:4rem;font-weight:500;color:var(--a2);font-family:'DM Mono',monospace;line-height:1;flex-shrink:0;}
+  .section-title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,4vw,2.8rem);font-weight:700;line-height:1.1;}
+  .section-desc{font-size:.8rem;color:var(--steel);margin-top:4px;letter-spacing:.05em;}
+  .node{background:var(--ink);color:var(--paper);padding:20px 24px;position:relative;transition:transform .2s,box-shadow .2s;min-width:200px;max-width:290px;border:2px solid var(--ink);}
+  .node:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--a2);}
+  .node.warm{background:var(--a1);border-color:var(--a1);}
+  .node.highlight{background:var(--paper);color:var(--ink);border:2px solid var(--ink);}
+  .node.highlight:hover{box-shadow:5px 5px 0 var(--a2);}
+  .node.outline{background:transparent;color:var(--ink);border:2px dashed var(--steel);}
+  .node-tag{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;opacity:.7;margin-bottom:8px;}
+  .node-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;line-height:1.2;margin-bottom:8px;}
+  .node-body{font-size:.72rem;line-height:1.6;opacity:.85;}
+  .traits-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px;border:2px solid var(--ink);}
+  .trait{background:var(--cream);padding:16px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);transition:background .2s;}
+  .trait:hover{background:var(--highlight);}
+  .trait-icon{font-size:1.4rem;margin-bottom:6px;}
+  .trait-name{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;margin-bottom:4px;}
+  .trait-desc{font-size:.68rem;color:var(--steel);line-height:1.5;}
+  .callout{background:var(--a1);color:var(--paper);padding:32px 40px;margin:40px 0;border-left:8px solid var(--a2);}
+  .callout-text{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1rem,2.5vw,1.35rem);line-height:1.6;}
+  .callout-attr{font-size:.65rem;letter-spacing:.2em;color:rgba(255,255,255,.4);margin-top:16px;text-transform:uppercase;}
+  .sequence{display:flex;flex-direction:column;gap:0;border-left:3px solid var(--ink);margin-left:20px;}
+  .seq-item{display:flex;align-items:flex-start;gap:20px;padding:20px 0 20px 30px;position:relative;border-bottom:1px solid var(--mist);transition:background .15s;}
+  .seq-item:hover{background:var(--highlight);margin-left:-3px;padding-left:33px;}
+  .seq-dot{position:absolute;left:-10px;top:24px;width:18px;height:18px;border-radius:50%;background:var(--a2);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--a2);}
+  .seq-num{font-size:.6rem;color:var(--steel);min-width:24px;padding-top:3px;}
+  .seq-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:4px;}
+  .seq-body{font-size:.72rem;color:var(--steel);line-height:1.6;}
+  .section-divider{text-align:center;padding:40px 20px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);background:var(--cream);margin:40px 0;}
+  .section-divider h2{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,3.5rem);font-weight:900;}
+  .section-divider p{font-size:.75rem;color:var(--steel);letter-spacing:.15em;margin-top:8px;text-transform:uppercase;}
+  .scroll-fade{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease;}
+  .scroll-fade.visible{opacity:1;transform:translateY(0);}
+  footer{padding:60px 20px;text-align:center;border-top:3px solid var(--ink);background:var(--a1);color:var(--paper);}
+  footer h3{font-family:'Playfair Display',serif;font-size:1.5rem;font-style:italic;margin-bottom:12px;color:var(--a2lt);}
+  footer p{font-size:.7rem;color:rgba(255,255,255,.4);letter-spacing:.1em;}
+  /* IKIGAI DIAGRAM */
+  .ikigai-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;border:2px solid var(--ink);max-width:700px;margin:0 auto;}
+  .ik-cell{padding:32px 24px;background:var(--cream);border:none;transition:background .2s;position:relative;}
+  .ik-cell:hover{background:var(--highlight);}
+  .ik-label{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--steel);margin-bottom:8px;}
+  .ik-question{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:8px;line-height:1.2;}
+  .ik-body{font-size:.68rem;color:var(--steel);line-height:1.5;}
+  .ik-center{grid-column:1/3;background:var(--a1);color:var(--paper);padding:32px;text-align:center;}
+  .ik-center-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;letter-spacing:.05em;color:var(--a2lt);margin-bottom:8px;}
+  .ik-center-body{font-size:.73rem;line-height:1.6;color:rgba(255,255,255,.7);}
+  .overlap-row{display:grid;grid-template-columns:1fr 1fr;gap:2px;border:2px solid var(--ink);margin-top:2px;}
+  .overlap-cell{padding:20px;background:var(--sand);transition:background .2s;}
+  .overlap-cell:hover{background:var(--highlight);}
+  .ov-title{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;margin-bottom:4px;}
+  .ov-body{font-size:.67rem;color:var(--steel);line-height:1.5;}
+</style>
+</head>
+<body>
+<nav class="nav-back"><a href="../index.html">← Back to Library</a><span class="sep">|</span><a href="../index.html" style="color:rgba(255,255,255,.25);">The Reading Room</a><span class="nav-title">Ikigai — Héctor García & Francesc Miralles</span></nav>
+<div class="alert-bar">🌸 Ikigai — 生き甲斐 — The Japanese secret to a long and happy life</div>
+<section class="hero">
+  <div class="book-label">Visual Study Guide · Héctor García & Francesc Miralles · Philosophy · Purpose</div>
+  <h1>Iki<span class="ac">gai</span></h1>
+  <p class="hero-sub">The Japanese Secret to a Long and Happy Life</p>
+  <div class="hero-tagline">Purpose · Flow · The 10 Rules · Morita Therapy · Lessons from Okinawa</div>
+  <div class="author">— Héctor García & Francesc Miralles · 2016 —</div>
+</section>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">00</div><div><div class="section-title">What Is Ikigai?</div><div class="section-desc">生き甲斐 — "iki" (life) + "gai" (worth / value)</div></div></div>
+  <div class="callout scroll-fade">
+    <div class="callout-text">"Ikigai is the reason you get out of bed in the morning. It is the convergence of what you love, what you're good at, what the world needs, and what you can be paid for."</div>
+    <div class="callout-attr">— García & Miralles, Ikigai</div>
+  </div>
+</div>
+
+<div class="section-divider"><h2>The Ikigai Framework</h2><p>The four overlapping circles — find the centre</p></div>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">01</div><div><div class="section-title">The Four Questions</div></div></div>
+  <div class="ikigai-grid scroll-fade">
+    <div class="ik-cell"><div class="ik-label">Circle 1</div><div class="ik-question">What do you LOVE?</div><div class="ik-body">Activities that make you lose track of time. That you'd do even without pay. That make you feel fully alive.</div></div>
+    <div class="ik-cell"><div class="ik-label">Circle 2</div><div class="ik-question">What are you GOOD AT?</div><div class="ik-body">Your skills, talents, and crafts — both natural and learned. What others seek you out for.</div></div>
+    <div class="ik-cell"><div class="ik-label">Circle 3</div><div class="ik-question">What does the world NEED?</div><div class="ik-body">Problems you can solve. Services that genuinely help people. Contributions that matter beyond yourself.</div></div>
+    <div class="ik-cell"><div class="ik-label">Circle 4</div><div class="ik-question">What can you be PAID FOR?</div><div class="ik-body">Work that sustains your life financially. The economic reality that makes the pursuit sustainable long-term.</div></div>
+    <div class="ik-center"><div class="ik-center-title">IKIGAI</div><div class="ik-center-body">Where all four circles intersect. Not necessarily a single profession — it can be a combination of activities. Finding it is a lifelong project, not a single discovery.</div></div>
+  </div>
+
+  <div class="overlap-row scroll-fade">
+    <div class="overlap-cell"><div class="ov-title">Love + Good At = Passion</div><div class="ov-body">Fulfilling but may not sustain you financially. Without the world needing it, it remains a hobby.</div></div>
+    <div class="overlap-cell"><div class="ov-title">Good At + Paid For = Profession</div><div class="ov-body">Sustainable but may feel empty. Without love, it becomes a grind. Without meaning, burnout arrives.</div></div>
+    <div class="overlap-cell"><div class="ov-title">World Needs + Paid For = Vocation</div><div class="ov-body">Meaningful and sustainable but may leave you feeling unfulfilled if you don't love the work.</div></div>
+    <div class="overlap-cell"><div class="ov-title">Love + World Needs = Mission</div><div class="ov-body">Deeply meaningful but hard to sustain without financial viability and skill.</div></div>
+  </div>
+</div>
+
+<div class="section-divider"><h2>Lessons from Okinawa</h2><p>The world's longest-living people — what they actually do</p></div>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">02</div><div><div class="section-title">The 10 Rules of Ikigai</div><div class="section-desc">Distilled from the centenarians of Ogimi village, Okinawa</div></div></div>
+  <div class="traits-grid scroll-fade">
+    <div class="trait"><div class="trait-icon">🏃</div><div class="trait-name">Stay Active</div><div class="trait-desc">Don't retire. Keep moving. Keep contributing. The Japanese don't have a word for "retirement" in the Western sense.</div></div>
+    <div class="trait"><div class="trait-icon">🐢</div><div class="trait-name">Take It Slow</div><div class="trait-desc">Hara hachi bu — eat until 80% full. Walk instead of drive when possible. Unhurry your life deliberately.</div></div>
+    <div class="trait"><div class="trait-icon">🍱</div><div class="trait-name">Don't Eat Until Full</div><div class="trait-desc">The Okinawan practice: stop at 80% satiety. Fewer calories. Less inflammation. Longer life.</div></div>
+    <div class="trait"><div class="trait-icon">🫂</div><div class="trait-name">Surround Yourself with Good Friends</div><div class="trait-desc">Moai — the Okinawan social circle of 5 lifelong friends. The single strongest predictor of longevity.</div></div>
+    <div class="trait"><div class="trait-icon">💪</div><div class="trait-name">Get in Shape</div><div class="trait-desc">Move gently every day. Radio taiso — Japan's morning group exercise. Not intense. Just consistent.</div></div>
+    <div class="trait"><div class="trait-icon">😊</div><div class="trait-name">Smile</div><div class="trait-desc">Reconnect with nature. Find reasons for gratitude daily. Resilience comes from appreciating what already exists.</div></div>
+    <div class="trait"><div class="trait-icon">🙏</div><div class="trait-name">Reconnect with Nature</div><div class="trait-desc">Time outdoors. Shinrin-yoku (forest bathing). Lowering cortisol. Restoring attention. Ancient medicine.</div></div>
+    <div class="trait"><div class="trait-icon">🙌</div><div class="trait-name">Give Thanks</div><div class="trait-desc">Before meals, to teachers, to life itself. Gratitude as a daily practice, not a special occasion.</div></div>
+    <div class="trait"><div class="trait-icon">🎯</div><div class="trait-name">Live in the Moment</div><div class="trait-desc">Mindfulness. Wabi-sabi — find beauty in imperfection and impermanence. This moment will never exist again.</div></div>
+    <div class="trait"><div class="trait-icon">🌊</div><div class="trait-name">Follow Your Ikigai</div><div class="trait-desc">There is a passion inside you. Find it. Pursue it. Let it be the reason you get out of bed. Everything else follows.</div></div>
+  </div>
+</div>
+
+<div class="section-divider"><h2>Flow State</h2><p>The psychological state where Ikigai lives — Csikszentmihalyi via Japan</p></div>
+
+<div class="section">
+  <div class="section-header"><div class="section-num">03</div><div><div class="section-title">Finding Flow</div><div class="section-desc">Ikigai is experienced most fully in states of flow</div></div></div>
+  <div class="sequence scroll-fade">
+    <div class="seq-item"><div class="seq-dot"></div><div class="seq-num">→</div><div><div class="seq-title">Challenge Meets Skill</div><div class="seq-body">Flow happens at the intersection of high challenge and high skill. Too easy = boredom. Too hard = anxiety. The sweet spot is where you're stretched just enough.</div></div></div>
+    <div class="seq-item"><div class="seq-dot"></div><div class="seq-num">→</div><div><div class="seq-title">Clear Goals</div><div class="seq-body">Flow requires knowing what you're trying to do. Vague intention produces wandering. Specific goals produce absorption.</div></div></div>
+    <div class="seq-item"><div class="seq-dot"></div><div class="seq-num">→</div><div><div class="seq-title">Immediate Feedback</div><div class="seq-body">You need to know if you're on track. Musicians hear wrong notes instantly. Programmers see errors immediately. Craft provides natural feedback loops.</div></div></div>
+    <div class="seq-item"><div class="seq-dot"></div><div class="seq-num">→</div><div><div class="seq-title">Single-Focus Concentration</div><div class="seq-body">Multitasking destroys flow. One task. Full attention. Distractions removed. This is both a precondition and an outcome of flow.</div></div></div>
+  </div>
+</div>
+
+<footer>
+  <h3>"Only staying active will make you want to live a hundred years."</h3>
+  <p style="margin-top:8px;">— Japanese proverb, quoted in Ikigai · Visual Study by ktx —</p>
+</footer>
+<script>
+  const o=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');o.unobserve(x.target);}}),{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.scroll-fade').forEach(el=>o.observe(el));
+</script>
+</body></html>
