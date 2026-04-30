@@ -2,7 +2,7 @@
 
 A static, no-login visual study library. Books as flowcharts, decision trees, and diagrams.
 
-**Live demo:** `https://YOUR-USERNAME.github.io/reading-room/`
+**Live demo:** `https://dev-kart32.github.io/Visual-Library/`
 
 ---
 
